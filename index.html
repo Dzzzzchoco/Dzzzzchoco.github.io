@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -8,14 +8,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Shin-chan" />
   <meta name="theme-color" content="#f5f5f7" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --canvas: #f5f5f7;
       --card: #ffffff;
-      --card-dark: #1d1d1f;
       --line: rgba(0, 0, 0, 0.07);
       --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
       --text: #1d1d1f;
@@ -36,17 +35,16 @@
       --blue-accent: #3b82f6;
 
       --mint-bg: #ecfdf5;
-      --mint-accent: #10b981;
-
+      --tomato-bg: #fef2f2;
+      --bread-bg: #fff8e6;
       --rose-bg: #fff1f2;
-      --rose-accent: #f43f5e;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body { margin: 0; padding: 0; background: var(--canvas); }
     body {
       padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -54,12 +52,12 @@
       align-items: flex-start;
     }
 
-    /* Bento 总网格容器 */
+    /* Bento 6-column Grid (aligns 2-item and 3-item rows cleanly) */
     .bento {
       width: 100%;
       max-width: 500px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 11px;
     }
 
@@ -74,20 +72,22 @@
     .tile.pressable { cursor: pointer; }
     .tile.pressable:active { transform: scale(0.96); }
     .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
     .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
 
-    /* 顶部标题 & 货币 Bento 行 */
+    /* Top Bar: Brand + Potato Counter */
     .brand-tile {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       padding: 11px 14px;
       border-radius: 18px;
     }
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: #ffffff;
       border: 1px solid var(--line);
       display: flex;
@@ -105,117 +105,80 @@
     }
     .brand-meta { min-width: 0; }
     .brand-title {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 800;
       letter-spacing: -0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .brand-sub { font-size: 0.68rem; color: var(--sub); margin-top: 1px; }
+    .brand-sub { font-size: 0.7rem; color: var(--sub); margin-top: 1px; }
 
     .currency-tile {
-      padding: 10px 10px;
+      padding: 10px 12px;
       border-radius: 18px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 3px;
     }
-    .curr-top { display: flex; justify-content: space-between; align-items: center; }
-    .curr-label { font-size: 0.66rem; color: var(--sub); font-weight: 600; }
+    .curr-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .curr-label { font-size: 0.7rem; color: var(--sub); font-weight: 600; }
     .curr-add {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
       border: none;
       background: #f2f2f5;
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      line-height: 18px;
+      line-height: 20px;
       padding: 0;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .curr-add:active { background: #e2e2e7; }
     .curr-val {
-      font-size: 0.96rem;
+      font-size: 1rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
-    /* 深色高对比主视觉 Hero 卡 */
-    .hero-tile {
-      position: relative;
-      background: radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.28), transparent 45%),
-                  radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.26), transparent 48%),
-                  linear-gradient(150deg, #1d1d1f 0%, #2a2c36 100%);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    /* Middle Image Board (banner.jpg) */
+    .banner-tile {
+      padding: 0;
       border-radius: 26px;
-      min-height: 230px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
       overflow: hidden;
+      background: #fff;
+      line-height: 0;
     }
-    .hero-badge-row { display: flex; justify-content: space-between; align-items: center; z-index: 2; }
-    .up-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.22);
-      color: #fcd34d;
-      border: 1px solid rgba(252, 211, 77, 0.35);
-    }
-    .rate-pill { font-size: 0.68rem; color: rgba(255, 255, 255, 0.62); font-weight: 600; }
-    .hero-center { text-align: center; margin: auto 0; padding: 8px 0; z-index: 2; }
-    .hero-face {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 4px;
-      border-radius: 26px;
-      background: #ffffff;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
-      animation: bob 2.6s ease-in-out infinite;
-      overflow: hidden;
-    }
-    .hero-face img {
+    .banner-img {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+      height: auto;
+      max-height: 360px;
+      object-fit: cover;
       display: block;
     }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-8px) rotate(3deg); }
-    }
-    .hero-center h1 { margin: 8px 0 4px; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.3px; }
-    .hero-center p { margin: 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
-    .hero-bg-mark {
-      position: absolute;
-      right: -14px;
-      bottom: -24px;
-      font-size: 8.5rem;
-      opacity: 0.09;
-      transform: rotate(-14deg);
-      pointer-events: none;
+    .banner-fallback {
+      display: none;
+      min-height: 210px;
+      padding: 24px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      line-height: 1.4;
+      color: var(--sub);
+      font-size: 0.85rem;
+      background: linear-gradient(135deg, #fff8e6, #f5f5f7);
     }
 
-    /* 双保底进度 Bento 卡片 */
+    /* Pity Progress Cards */
     .pity-tile { display: flex; flex-direction: column; gap: 8px; padding: 13px 14px; }
     .pity-tile.gold { background: var(--gold-bg); border-color: var(--gold-border); }
     .pity-tile.purple { background: var(--purple-bg); border-color: var(--purple-border); }
@@ -223,13 +186,13 @@
     .pity-tile.gold .pity-top { color: var(--gold-deep); }
     .pity-tile.purple .pity-top { color: var(--purple-deep); }
     .pity-num { font-size: 1.65rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
-    .pity-num span { font-size: 0.72rem; font-weight: 600; color: var(--sub); margin-left: 3px; }
+    .pity-num span { font-size: 0.72rem; font-weight: 600; color: var(--sub); margin-left: 4px; }
     .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); overflow: hidden; }
     .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
     .pity-tile.gold .progress-fill { background: var(--gold-accent); }
     .pity-tile.purple .progress-fill { background: var(--purple-accent); }
 
-    /* 祈愿按钮 Bento 卡片 */
+    /* Wish Action Cards */
     .wish-tile {
       border: 1px solid var(--line);
       padding: 16px 14px;
@@ -253,17 +216,17 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
     }
     .wish-tile.single .w-cost { background: #f2f2f5; color: var(--sub); }
-    .wish-tile.five .w-cost { background: rgba(255, 255, 255, 0.55); color: #522d00; }
+    .wish-tile.five .w-cost { background: rgba(255, 255, 255, 0.58); color: #522d00; }
 
-    /* 4 个正方形导航 Bento 小磁贴 */
+    /* 3 Bottom Navigation Tiles */
     .nav-tile {
-      padding: 12px 8px;
+      padding: 13px 8px;
       border-radius: 20px;
       display: flex;
       flex-direction: column;
@@ -275,22 +238,21 @@
       background: var(--card);
     }
     .nav-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
     }
-    .nav-badge.album { background: var(--mint-bg); }
-    .nav-badge.history { background: var(--blue-bg); }
-    .nav-badge.manage { background: var(--rose-bg); }
-    .nav-badge.free { background: var(--gold-bg); }
-    .nav-title { font-size: 0.78rem; font-weight: 800; color: var(--text); }
-    .nav-sub { font-size: 0.65rem; color: var(--sub); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .nav-badge.album { background: var(--tomato-bg); }
+    .nav-badge.history { background: var(--mint-bg); }
+    .nav-badge.manage { background: var(--bread-bg); }
+    .nav-title { font-size: 0.8rem; font-weight: 800; color: var(--text); }
+    .nav-sub { font-size: 0.67rem; color: var(--sub); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-    /* 通用弹窗 */
+    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
@@ -331,7 +293,6 @@
     }
     .modal-body { flex: 1; overflow-y: auto; padding-bottom: 24px; }
 
-    /* 图片统一裁切规则（照顾动漫立绘头部） */
     .card-img {
       width: 100%;
       height: 100%;
@@ -340,7 +301,7 @@
       display: block;
     }
 
-    /* 图鉴网格（支持点击放大预览） */
+    /* Album Grid */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
     .album-item {
       background: var(--card);
@@ -369,7 +330,7 @@
       overflow: hidden;
     }
 
-    /* 列表卡片 */
+    /* Lists */
     .list-row {
       display: flex;
       justify-content: space-between;
@@ -443,7 +404,7 @@
       cursor: pointer;
     }
 
-    /* 新增卡牌表单 & 相册上传组件 */
+    /* Add Card Form */
     .form-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -476,9 +437,10 @@
       border: 1.5px dashed rgba(0, 0, 0, 0.18);
       background: #f5f5f7;
       color: var(--text);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .upload-box:active { background: #eaeaef; border-color: var(--text); }
@@ -516,7 +478,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 流星全屏动画 */
+    /* Meteor Pull Animation */
     .wish-anim {
       position: fixed;
       inset: 0;
@@ -580,7 +542,7 @@
       100% { opacity: 0; }
     }
 
-    /* 结算 & 图鉴放大预览界面（极简白底竖卡风格） */
+    /* Result / Album Preview Screen (Toast Bread Card Frame from Fig 4) */
     .result-screen {
       position: fixed;
       inset: 0;
@@ -590,7 +552,7 @@
       flex-direction: column;
       align-items: center;
       overflow-y: auto;
-      padding: calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 24px);
+      padding: calc(env(safe-area-inset-top) + 20px) 14px calc(env(safe-area-inset-bottom) + 24px);
     }
     .result-screen.show { display: flex; }
     .result-inner {
@@ -601,50 +563,56 @@
       align-items: center;
     }
 
-    /* 公共竖卡 & 半透明奶黄星星胶囊（参照图 2 风格） */
-    .pull-card {
+    /* Shared Toast Card Frame */
+    .toast-card-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(20px) scale(0.9);
+      opacity: 0;
+      animation: popUp 0.36s cubic-bezier(0.2, 0.85, 0.35, 1.15) forwards;
+    }
+    .toast-card-wrap.is-locked .toast-frame {
+      filter: grayscale(1);
+      opacity: 0.68;
+    }
+    .toast-name {
+      font-weight: 500;
+      color: #1d1d1f;
+      text-align: center;
+      line-height: 1.25;
+      width: 100%;
+    }
+    .toast-frame {
       position: relative;
       width: 100%;
-      aspect-ratio: 3 / 5;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #e9f5ff;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      aspect-ratio: 320 / 410;
     }
-    .pull-card.s5 {
-      border: 2px solid rgba(245, 158, 11, 0.65);
-      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.28);
-    }
-    .pull-card.s4 {
-      border: 2px solid rgba(139, 92, 246, 0.55);
-      box-shadow: 0 10px 24px rgba(139, 92, 246, 0.22);
-    }
-    .pull-card.s3 {
-      border: 1.5px solid rgba(96, 165, 250, 0.55);
-    }
+    .toast-frame.s5 { filter: drop-shadow(0 12px 24px rgba(245, 158, 11, 0.32)); }
+    .toast-frame.s4 { filter: drop-shadow(0 10px 20px rgba(139, 92, 246, 0.25)); }
+    .toast-frame.s3 { filter: drop-shadow(0 8px 16px rgba(59, 130, 246, 0.14)); }
 
-    .pull-media {
+    .toast-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
+      pointer-events: none;
     }
-    .pull-media.s5 { background: linear-gradient(180deg, #fff5d1 0%, #fde68a 100%); }
-    .pull-media.s4 { background: linear-gradient(180deg, #f3e8ff 0%, #ddd6fe 100%); }
-    .pull-media.s3 { background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%); }
-    .emoji-media { font-size: 3.4rem; line-height: 1; }
 
-    .pull-stars {
+    /* Stars Pill inside top bread dome */
+    .toast-stars {
       position: absolute;
       left: 50%;
-      transform: translateX(-50%);
+      top: 15.1%;
+      transform: translate(-50%, -50%);
       z-index: 2;
-      background: rgba(255, 248, 230, 0.72);
-      color: #92400e;
-      border: 1px solid rgba(243, 220, 152, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(215, 206, 190, 0.56);
+      color: #8c5319;
+      border: 1px solid rgba(165, 119, 75, 0.22);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
@@ -652,115 +620,105 @@
       font-weight: 800;
       line-height: 1;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
-    .pull-stars.top { top: 8px; }
-    .pull-stars.bottom { bottom: 8px; }
 
-    /* 单抽 / 图鉴放大预览布局 */
-    .single-result {
+    /* Character Portrait Window inside bread slice */
+    .toast-photo {
+      position: absolute;
+      left: 20%;
+      top: 22.4%;
+      width: 60%;
+      height: 66.8%;
+      overflow: hidden;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      max-width: 90vw;
-      transform: translateY(20px) scale(0.9);
-      opacity: 0;
-      animation: popUp 0.36s cubic-bezier(0.2, 0.85, 0.35, 1.15) forwards;
+      justify-content: center;
+      background: #e9f5ff;
+      z-index: 1;
     }
-    .single-result.is-locked .pull-card {
-      filter: grayscale(1);
-      opacity: 0.68;
+    .toast-photo.s5 {
+      background: linear-gradient(180deg, #fff5d1 0%, #fde68a 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.72);
     }
-    .pull-locked-tip {
-      font-size: 0.76rem;
-      color: var(--sub);
-      font-weight: 600;
-      margin-top: 2px;
+    .toast-photo.s4 {
+      background: linear-gradient(180deg, #f3e8ff 0%, #ddd6fe 100%);
+      border: 1.5px solid rgba(139, 92, 246, 0.65);
     }
-    .single-result .pull-name {
-      font-size: 1.18rem;
-      font-weight: 500;
-      color: #1d1d1f;
-      text-align: center;
-      line-height: 1.3;
+    .toast-photo.s3 {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 1.5px solid rgba(96, 165, 250, 0.6);
+    }
+    .emoji-media { line-height: 1; }
+
+    /* Single Pull / Album Preview Sizing */
+    .single-result {
+      gap: 6px;
+      width: min(310px, 80vw, calc(60vh * 0.78));
+    }
+    .single-result .toast-name {
+      font-size: 1.24rem;
       word-break: break-word;
     }
-    .single-result .pull-card {
-      width: min(260px, 68vw, calc(58vh * 0.6));
-      aspect-ratio: 3 / 5;
-      border-radius: 22px;
+    .single-result .toast-stars {
+      padding: 5px 15px;
+      font-size: 0.88rem;
+      letter-spacing: 2px;
     }
-    .single-result .pull-stars {
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      letter-spacing: 1px;
-      top: 10px;
+    .single-result .toast-photo { border-radius: 12px; }
+    .single-result .emoji-media { font-size: 4.8rem; }
+    .pull-locked-tip {
+      font-size: 0.78rem;
+      color: var(--sub);
+      font-weight: 600;
+      margin-top: 4px;
     }
-    .single-result .emoji-media { font-size: 5rem; }
 
-    /* 5连抽布局（上排3张，下排2张居中） */
+    /* 5-Pull Layout (Top row: 3 toast cards, Bottom row: 2 centered toast cards) */
     .five-result {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
     .five-row {
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
     .five-slot {
-      width: calc((100% - 20px) / 3);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transform: translateY(22px) scale(0.86);
-      opacity: 0;
-      animation: popUp 0.36s cubic-bezier(0.2, 0.85, 0.35, 1.15) forwards;
+      width: calc((100% - 16px) / 3);
+      gap: 4px;
     }
-    .five-name {
-      width: 100%;
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: #1d1d1f;
-      text-align: center;
+    .five-slot .toast-name {
+      font-size: clamp(0.68rem, 2.7vw, 0.8rem);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.25;
     }
-    .five-slot .pull-card {
-      max-width: calc(30vh * 0.6);
-      border-radius: 16px;
+    .five-slot .toast-stars {
+      padding: 3px 6px;
+      font-size: clamp(0.45rem, 1.8vw, 0.6rem);
+      letter-spacing: 0.4px;
     }
-    .five-slot .pull-stars {
-      max-width: calc(100% - 10px);
-      padding: 4px 8px;
-      font-size: clamp(0.5rem, 2.2vw, 0.66rem);
-      letter-spacing: 0.5px;
-    }
-    .five-slot .pull-stars.top { top: 6px; }
-    .five-slot .pull-stars.bottom { bottom: 6px; }
-    .five-slot .emoji-media { font-size: 2.35rem; }
+    .five-slot .toast-photo { border-radius: 7px; }
+    .five-slot .toast-frame { max-width: calc(30vh * 0.78); }
+    .five-slot .emoji-media { font-size: clamp(1.8rem, 7vw, 2.5rem); }
 
     @keyframes popUp {
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    /* 黑色“收下 / 关闭”按钮 */
+    /* Black Collect / Close Button */
     .confirm-btn {
-      margin-top: 26px;
+      margin-top: 24px;
       background: #000000;
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      min-width: 128px;
-      padding: 13px 38px;
+      min-width: 132px;
+      padding: 13px 40px;
       font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
@@ -772,193 +730,170 @@
 <body>
 
   <main class="bento">
-    <!-- 顶部栏：品牌 + 原石 + 粉球 -->
-    <div class="tile span-2 brand-tile">
+    <!-- Top Row: Brand + Potato Counter -->
+    <div class="tile span-4 brand-tile">
       <div class="brand-icon">
         <img src="icon.png" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
       </div>
       <div class="brand-meta">
         <div class="brand-title">Shin-chan</div>
-        <div class="brand-sub">抽卡祈愿 · Bento</div>
+        <div class="brand-sub">Gacha Pull · Bento</div>
       </div>
     </div>
 
-    <div class="tile currency-tile">
+    <div class="tile span-2 currency-tile">
       <div class="curr-top">
-        <span class="curr-label">原石</span>
-        <button class="curr-add" onclick="addGems(1600)" aria-label="增加原石">+</button>
+        <span class="curr-label">Potato</span>
+        <button class="curr-add" onclick="addFates(10)" aria-label="Add Potatoes">+</button>
       </div>
-      <div class="curr-val">💎 <span id="gemsText">1600</span></div>
+      <div class="curr-val">🥔 <span id="fatesText">20</span></div>
     </div>
 
-    <div class="tile currency-tile">
-      <div class="curr-top">
-        <span class="curr-label">粉球</span>
-        <button class="curr-add" onclick="addFates(10)" aria-label="增加粉球">+</button>
-      </div>
-      <div class="curr-val">🎟️ <span id="fatesText">20</span></div>
-    </div>
-
-    <!-- 主视觉 Hero 卡 -->
-    <section class="tile span-4 hero-tile">
-      <div class="hero-bg-mark">✦</div>
-      <div class="hero-badge-row">
-        <span class="up-pill">UP! 限定卡池</span>
-        <span class="rate-pill">80抽保底出金</span>
-      </div>
-      <div class="hero-center">
-        <div class="hero-face">
-          <img src="icon.png" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
-        </div>
-        <h1>Shin-chan · 祈愿池</h1>
-        <p>65抽起概率递增 · 10抽必出四星以上</p>
+    <!-- Middle Banner Image Board -->
+    <section class="tile span-6 banner-tile">
+      <img class="banner-img" src="banner.jpg" alt="Shin-chan Banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="banner-fallback">
+        <span style="font-size:2rem;">🖼️</span>
+        <span>Upload <strong>banner.jpg</strong> to your GitHub repo root to display your banner here.</span>
       </div>
     </section>
 
-    <!-- 保底状态双卡片 -->
-    <div class="tile span-2 pity-tile gold">
+    <!-- Dual Pity Progress Cards -->
+    <div class="tile span-3 pity-tile gold">
       <div class="pity-top">
-        <span>★★★★★ 金光保底</span>
+        <span>★★★★★ 5★ Pity</span>
         <span>/ 80</span>
       </div>
-      <div class="pity-num"><strong id="pity5">80</strong><span>抽后必出</span></div>
+      <div class="pity-num"><strong id="pity5">80</strong><span>pulls left</span></div>
       <div class="progress-track"><div class="progress-fill" id="pity5Bar" style="width:0%"></div></div>
     </div>
 
-    <div class="tile span-2 pity-tile purple">
+    <div class="tile span-3 pity-tile purple">
       <div class="pity-top">
-        <span>★★★★ 紫光保底</span>
+        <span>★★★★ 4★ Pity</span>
         <span>/ 10</span>
       </div>
-      <div class="pity-num"><strong id="pity4">10</strong><span>抽后必出</span></div>
+      <div class="pity-num"><strong id="pity4">10</strong><span>pulls left</span></div>
       <div class="progress-track"><div class="progress-fill" id="pity4Bar" style="width:0%"></div></div>
     </div>
 
-    <!-- 祈愿操作双卡片（单抽 & 5连抽） -->
-    <button class="tile span-2 pressable wish-tile single" onclick="startWish(1)">
-      <span class="w-title">祈愿 1 次</span>
-      <span class="w-cost">🎟️ × 1</span>
+    <!-- Wish Buttons (1x & 5x) -->
+    <button class="tile span-3 pressable wish-tile single" onclick="startWish(1)">
+      <span class="w-title">Wish × 1</span>
+      <span class="w-cost">🥔 × 1</span>
     </button>
 
-    <button class="tile span-2 pressable wish-tile five" onclick="startWish(5)">
-      <span class="w-title">祈愿 5 次</span>
-      <span class="w-cost">🎟️ × 5</span>
+    <button class="tile span-3 pressable wish-tile five" onclick="startWish(5)">
+      <span class="w-title">Wish × 5</span>
+      <span class="w-cost">🥔 × 5</span>
     </button>
 
-    <!-- 4个正方形功能磁贴 -->
-    <button class="nav-tile pressable" onclick="openModal('albumModal')">
-      <div class="nav-badge album">📖</div>
-      <div class="nav-title">图鉴</div>
+    <!-- 3 Bottom Nav Tiles -->
+    <button class="nav-tile span-2 pressable" onclick="openModal('albumModal')">
+      <div class="nav-badge album">🍅</div>
+      <div class="nav-title">Album</div>
       <div class="nav-sub" id="ownedBadge">0/0</div>
     </button>
 
-    <button class="nav-tile pressable" onclick="openModal('historyModal')">
-      <div class="nav-badge history">🕒</div>
-      <div class="nav-title">历史</div>
-      <div class="nav-sub" id="totalPullsBadge">0 抽</div>
+    <button class="nav-tile span-2 pressable" onclick="openModal('historyModal')">
+      <div class="nav-badge history">🫑</div>
+      <div class="nav-title">History</div>
+      <div class="nav-sub" id="totalPullsBadge">0 pulls</div>
     </button>
 
-    <button class="nav-tile pressable" onclick="openModal('manageModal')">
-      <div class="nav-badge manage">✨</div>
-      <div class="nav-title">加新卡</div>
-      <div class="nav-sub">相册选图</div>
-    </button>
-
-    <button class="nav-tile pressable" onclick="claimFree()">
-      <div class="nav-badge free">🎁</div>
-      <div class="nav-title">领原石</div>
-      <div class="nav-sub">+1600</div>
+    <button class="nav-tile span-2 pressable" onclick="openModal('manageModal')">
+      <div class="nav-badge manage">🍞</div>
+      <div class="nav-title">Add Card</div>
+      <div class="nav-sub">Upload</div>
     </button>
   </main>
 
-  <!-- 流星动画层 -->
+  <!-- Meteor Animation Layer -->
   <div class="wish-anim" id="wishAnim" onclick="skipAnim()">
-    <button class="skip-btn" onclick="event.stopPropagation(); skipAnim()">跳过 ›</button>
+    <button class="skip-btn" onclick="event.stopPropagation(); skipAnim()">Skip ›</button>
     <div id="cometBox"></div>
   </div>
 
-  <!-- 结算 / 图鉴放大预览层 -->
+  <!-- Result / Album Enlarged Preview Layer -->
   <div class="result-screen" id="resultScreen">
     <div class="result-inner">
       <div id="resultContent" style="width:100%;display:flex;justify-content:center;"></div>
-      <button class="confirm-btn" id="resultCloseBtn" onclick="closeResult()">收下</button>
+      <button class="confirm-btn" id="resultCloseBtn" onclick="closeResult()">Collect</button>
     </div>
   </div>
 
-  <!-- 图鉴弹窗 -->
+  <!-- Album Modal -->
   <div class="modal" id="albumModal">
     <div class="modal-inner">
       <div class="modal-header">
-        <h2>图鉴 (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
-        <button class="modal-close" onclick="closeModal('albumModal')">完成</button>
+        <h2>Album (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
+        <button class="modal-close" onclick="closeModal('albumModal')">Done</button>
       </div>
       <div class="modal-body"><div class="grid" id="albumGrid"></div></div>
     </div>
   </div>
 
-  <!-- 历史记录弹窗 -->
+  <!-- History Modal -->
   <div class="modal" id="historyModal">
     <div class="modal-inner">
       <div class="modal-header">
-        <h2>抽卡历史 (<span id="totalPulls">0</span> 抽)</h2>
-        <button class="modal-close" onclick="closeModal('historyModal')">完成</button>
+        <h2>History (<span id="totalPulls">0</span>)</h2>
+        <button class="modal-close" onclick="closeModal('historyModal')">Done</button>
       </div>
       <div class="modal-body">
         <div style="margin-bottom:10px;text-align:right;">
-          <button class="btn-danger" onclick="resetSave()">清空全部存档</button>
+          <button class="btn-danger" onclick="resetSave()">Clear History</button>
         </div>
         <div id="historyList"></div>
       </div>
     </div>
   </div>
 
-  <!-- 卡池管理弹窗 -->
+  <!-- Custom Pool / Add Card Modal -->
   <div class="modal" id="manageModal">
     <div class="modal-inner">
       <div class="modal-header">
-        <h2>自定义卡池</h2>
-        <button class="modal-close" onclick="closeModal('manageModal')">完成</button>
+        <h2>Custom Pool</h2>
+        <button class="modal-close" onclick="closeModal('manageModal')">Done</button>
       </div>
       <div class="modal-body">
         <div class="form-card">
           <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input id="cName" placeholder="角色名（如：Historia Reiss）" />
-            <select id="cStar" style="width:92px;">
-              <option value="5">5★ 金</option>
-              <option value="4">4★ 紫</option>
-              <option value="3">3★ 蓝</option>
+            <input id="cName" placeholder="Card name (e.g., Historia Reiss)" />
+            <select id="cStar" style="width:104px;">
+              <option value="5">5★ Gold</option>
+              <option value="4">4★ Purple</option>
+              <option value="3">3★ Blue</option>
             </select>
           </div>
 
-          <!-- 手机相册上传 -->
           <input type="file" id="cFile" accept="image/*" hidden onchange="handleImagePick(event)" />
           <label for="cFile" class="upload-box" id="uploadLabel">
-            <span>🖼️</span>
-            <span id="uploadLabelText">从手机相册选图片（自动压缩保存到本地）</span>
+            <span>🍞</span>
+            <span id="uploadLabelText">Choose image from device (auto-compressed locally)</span>
           </label>
 
-          <!-- 预览区 -->
           <div class="preview-row" id="imgPreviewBox">
             <div class="preview-left">
-              <div class="preview-thumb"><img id="imgPreviewEl" class="card-img" alt="预览" /></div>
+              <div class="preview-thumb"><img id="imgPreviewEl" class="card-img" alt="Preview" /></div>
               <div class="preview-meta">
-                已选中图片
-                <span id="imgSizeText">已压缩</span>
+                Image selected
+                <span id="imgSizeText">Compressed</span>
               </div>
             </div>
-            <button type="button" class="btn-ghost" onclick="clearPickedImage()">移除</button>
+            <button type="button" class="btn-ghost" onclick="clearPickedImage()">Remove</button>
           </div>
 
           <div style="margin-bottom:8px;">
-            <input id="cIcon" placeholder="不选图片时：可填 Emoji（如 🐸）或图片链接" />
+            <input id="cIcon" placeholder="Or enter an Emoji (e.g., 🐸) or image URL" />
           </div>
           <div style="display:flex;gap:8px;">
-            <input id="cQuote" placeholder="备注（可选）" />
-            <button type="button" class="modal-close" style="white-space:nowrap;border-radius:12px;" onclick="addCard()">添加</button>
+            <input id="cQuote" placeholder="Note (optional)" />
+            <button type="button" class="modal-close" style="white-space:nowrap;border-radius:12px;" onclick="addCard()">Add</button>
           </div>
         </div>
 
-        <div class="storage-tip" id="storageTip">本地存储已用 0.00 MB / 约 5 MB</div>
+        <div class="storage-tip" id="storageTip">Local storage used: 0.00 MB / ~5 MB</div>
         <div id="manageList"></div>
       </div>
     </div>
@@ -967,19 +902,26 @@
   <script>
     const KEY = 'silly_wisher_pwa_v1';
     const DEFAULT_POOL = [
-      { id: 's1', name: '秃头旅行者', stars: 5, icon: '🧑‍🦲', quote: '为了变强，我失去了头发。' },
-      { id: 's2', name: '草神·纳西妲(大头)', stars: 5, icon: '🥦', quote: '大家都说我像一颗西蓝花。' },
-      { id: 's3', name: '钟离·没钱帝君', stars: 5, icon: '💸', quote: '这顿饭…记在往生堂账上。' },
-      { id: 's4', name: '雷电将军(煮饭版)', stars: 5, icon: '🍳', quote: '我只会劈闪电，不会开火。' },
-      { id: 's5', name: '派蒙(应急食品)', stars: 4, icon: '🍔', quote: '再喊我应急食品就生气了！' },
-      { id: 's6', name: '班尼特·真倒霉', stars: 4, icon: '🤕', quote: '刚出门又被石头砸到了。' },
-      { id: 's7', name: '芭芭拉(破音版)', stars: 4, icon: '🎤', quote: '闪耀吧——咳咳咳！' },
-      { id: 's8', name: '七七·忘吃药', stars: 4, icon: '🧟', quote: '那个…我是谁来着？' },
-      { id: 's9', name: '生锈的大葱', stars: 3, icon: '🧅', quote: '物理伤害 +1，味道 +99。' },
-      { id: 's10', name: '无敌平底锅', stars: 3, icon: '🍳', quote: '居家旅行必备神器。' },
-      { id: 's11', name: '史莱姆凝液', stars: 3, icon: '💧', quote: '黏糊糊的，不好吃。' },
-      { id: 's12', name: '神秘蓝砖头', stars: 3, icon: '🧱', quote: '又是一发蓝天白云！' }
+      { id: 's1', name: 'Bald Traveler', stars: 5, icon: '🧑‍🦲', quote: 'Lost hair for strength.' },
+      { id: 's2', name: 'Broccoli Archon', stars: 5, icon: '🥦', quote: 'People call me a giant broccoli.' },
+      { id: 's3', name: 'Broke Rex Lapis', stars: 5, icon: '💸', quote: 'Put it on the parlor tab.' },
+      { id: 's4', name: 'Chef Raiden', stars: 5, icon: '🍳', quote: 'I only summon lightning, not fire.' },
+      { id: 's5', name: 'Emergency Food', stars: 4, icon: '🍔', quote: 'Stop calling me a snack!' },
+      { id: 's6', name: 'Unlucky Bennett', stars: 4, icon: '🤕', quote: 'Hit by a rock again.' },
+      { id: 's7', name: 'Voice-Crack Barbara', stars: 4, icon: '🎤', quote: 'Go Barbara, *cough*!' },
+      { id: 's8', name: 'Sleepy Qiqi', stars: 4, icon: '🧟', quote: 'Wait... who am I again?' },
+      { id: 's9', name: 'Rusty Onion', stars: 3, icon: '🧅', quote: 'ATK +1, smell +99.' },
+      { id: 's10', name: 'Trusty Pan', stars: 3, icon: '🍳', quote: 'Every traveler essential.' },
+      { id: 's11', name: 'Slime Drop', stars: 3, icon: '💧', quote: 'Sticky and weird.' },
+      { id: 's12', name: 'Blue Brick', stars: 3, icon: '🧱', quote: 'Another classic blue wish!' }
     ];
+
+    const TOAST_SVG = `
+      <svg class="toast-svg" viewBox="0 0 320 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 160 22 C 226 22, 294 34, 302 86 C 308 122, 292 148, 276 164 C 272 182, 276 300, 274 354 C 273 376, 258 388, 234 388 Q 160 391, 86 388 C 62 388, 47 376, 46 354 C 44 300, 48 182, 44 164 C 28 148, 12 122, 18 86 C 26 34, 94 22, 160 22 Z"
+              fill="#fff2cf" stroke="#a5774b" stroke-width="20" stroke-linejoin="round" />
+      </svg>
+    `;
 
     let state = load();
     let animTimer = null;
@@ -990,10 +932,20 @@
     function load() {
       try {
         const s = localStorage.getItem(KEY);
-        if (s) return JSON.parse(s);
+        if (s) {
+          const parsed = JSON.parse(s);
+          return {
+            fates: typeof parsed.fates === 'number' ? parsed.fates : 20,
+            pity5: typeof parsed.pity5 === 'number' ? parsed.pity5 : 0,
+            pity4: typeof parsed.pity4 === 'number' ? parsed.pity4 : 0,
+            totalPulls: typeof parsed.totalPulls === 'number' ? parsed.totalPulls : 0,
+            pool: Array.isArray(parsed.pool) && parsed.pool.length ? parsed.pool : DEFAULT_POOL,
+            owned: parsed.owned && typeof parsed.owned === 'object' ? parsed.owned : {},
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
       } catch (e) {}
       return {
-        gems: 1600,
         fates: 20,
         pity5: 0,
         pity4: 0,
@@ -1010,7 +962,7 @@
         renderUI();
         return true;
       } catch (e) {
-        alert('手机本地存储空间已满，请先在卡池管理里删除几张旧图片卡再试。');
+        alert('Local storage is full. Please delete a few older image cards first.');
         return false;
       }
     }
@@ -1048,15 +1000,23 @@
       return `<span class="emoji-media">${esc(icon || '✨')}</span>`;
     }
 
-    function buildSingleCardHtml(c, isLocked = false) {
+    function buildToastCardHtml(c, options = {}) {
+      const isFive = Boolean(options.isFive);
+      const isLocked = Boolean(options.isLocked);
+      const delay = options.delay || 0;
+      const cls = isFive
+        ? 'toast-card-wrap five-slot'
+        : `toast-card-wrap single-result ${isLocked ? 'is-locked' : ''}`;
+      const styleAttr = isFive ? `style="animation-delay:${delay}s"` : '';
       return `
-        <div class="single-result ${isLocked ? 'is-locked' : ''}">
-          <div class="pull-name">${esc(c.name)}</div>
-          <div class="pull-card s${c.stars}">
-            <div class="pull-stars top">${'★'.repeat(c.stars)}</div>
-            <div class="pull-media s${c.stars}">${renderCardMedia(c.icon)}</div>
+        <div class="${cls}" ${styleAttr}>
+          <div class="toast-name">${esc(c.name)}</div>
+          <div class="toast-frame s${c.stars}">
+            ${TOAST_SVG}
+            <div class="toast-stars">${'★'.repeat(c.stars)}</div>
+            <div class="toast-photo s${c.stars}">${renderCardMedia(c.icon)}</div>
           </div>
-          ${isLocked ? '<div class="pull-locked-tip">尚未解锁</div>' : ''}
+          ${(!isFive && isLocked) ? '<div class="pull-locked-tip">Not unlocked yet</div>' : ''}
         </div>
       `;
     }
@@ -1065,24 +1025,24 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (!file.type || !file.type.startsWith('image/')) {
-        alert('请选择图片文件哦！');
+        alert('Please select an image file.');
         event.target.value = '';
         return;
       }
 
       const labelText = document.getElementById('uploadLabelText');
-      labelText.textContent = '压缩处理中...';
+      labelText.textContent = 'Processing image...';
 
       const reader = new FileReader();
       reader.onerror = () => {
-        labelText.textContent = '从手机相册选图片（自动压缩保存到本地）';
-        alert('读取图片失败，请换一张再试。');
+        labelText.textContent = 'Choose image from device (auto-compressed locally)';
+        alert('Failed to read image. Please try another one.');
       };
       reader.onload = () => {
         const img = new Image();
         img.onerror = () => {
-          labelText.textContent = '从手机相册选图片（自动压缩保存到本地）';
-          alert('不支持该图片格式，请换一张 PNG / JPG 图片。');
+          labelText.textContent = 'Choose image from device (auto-compressed locally)';
+          alert('Unsupported image format. Please choose a PNG or JPG image.');
         };
         img.onload = () => {
           const maxSide = 480;
@@ -1110,9 +1070,9 @@
           const kb = Math.max(1, Math.round((uploadedDataUrl.length * 0.75) / 1024));
 
           document.getElementById('imgPreviewEl').src = uploadedDataUrl;
-          document.getElementById('imgSizeText').textContent = `已压缩至约 ${kb} KB（${w}×${h}）`;
+          document.getElementById('imgSizeText').textContent = `Compressed to ~${kb} KB (${w}×${h})`;
           document.getElementById('imgPreviewBox').classList.add('show');
-          labelText.textContent = '重新选择图片';
+          labelText.textContent = 'Choose another image';
         };
         img.src = reader.result;
       };
@@ -1124,18 +1084,11 @@
       uploadedDataUrl = '';
       document.getElementById('imgPreviewEl').removeAttribute('src');
       document.getElementById('imgPreviewBox').classList.remove('show');
-      document.getElementById('uploadLabelText').textContent = '从手机相册选图片（自动压缩保存到本地）';
+      document.getElementById('uploadLabelText').textContent = 'Choose image from device (auto-compressed locally)';
       document.getElementById('cFile').value = '';
     }
 
-    function addGems(n) { state.gems += n; save(); }
     function addFates(n) { state.fates += n; save(); }
-    function claimFree() {
-      state.fates += 10;
-      state.gems += 1600;
-      save();
-      alert('🎉 领取成功！白嫖 1600 原石 + 10 颗粉球！');
-    }
 
     function rollStar() {
       state.pity5++;
@@ -1168,19 +1121,14 @@
 
     function startWish(count) {
       if (state.fates < count) {
-        if (state.gems >= count * 160) {
-          state.gems -= count * 160;
-          state.fates += count;
-        } else {
-          alert('粉球和原石不够啦！点右下角「领原石」白嫖一波吧！');
-          return;
-        }
+        alert('Not enough Potatoes! Tap + at the top to add more.');
+        return;
       }
       state.fates -= count;
 
       const results = [];
       let best = 3;
-      const now = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      const now = new Date().toLocaleTimeString('en-US', { hour12: false });
 
       for (let i = 0; i < count; i++) {
         const star = rollStar();
@@ -1218,37 +1166,21 @@
     function showResult() {
       document.getElementById('wishAnim').classList.remove('show');
       const box = document.getElementById('resultContent');
-      document.getElementById('resultCloseBtn').textContent = '收下';
+      document.getElementById('resultCloseBtn').textContent = 'Collect';
 
       if (pendingResults.length === 1) {
-        box.innerHTML = buildSingleCardHtml(pendingResults[0], false);
+        box.innerHTML = buildToastCardHtml(pendingResults[0], { isFive: false, isLocked: false });
       } else {
         const topCards = pendingResults.slice(0, 3);
         const bottomCards = pendingResults.slice(3, 5);
         box.innerHTML = `
           <div class="five-result">
             <div class="five-row">
-              ${topCards.map((c, i) => `
-                <div class="five-slot" style="animation-delay:${i * 0.06}s">
-                  <div class="five-name">${esc(c.name)}</div>
-                  <div class="pull-card s${c.stars}">
-                    <div class="pull-stars top">${'★'.repeat(c.stars)}</div>
-                    <div class="pull-media s${c.stars}">${renderCardMedia(c.icon)}</div>
-                  </div>
-                </div>
-              `).join('')}
+              ${topCards.map((c, i) => buildToastCardHtml(c, { isFive: true, delay: i * 0.06 })).join('')}
             </div>
             ${bottomCards.length ? `
               <div class="five-row">
-                ${bottomCards.map((c, i) => `
-                  <div class="five-slot" style="animation-delay:${(i + 3) * 0.06}s">
-                    <div class="pull-card s${c.stars}">
-                      <div class="pull-media s${c.stars}">${renderCardMedia(c.icon)}</div>
-                      <div class="pull-stars bottom">${'★'.repeat(c.stars)}</div>
-                    </div>
-                    <div class="five-name">${esc(c.name)}</div>
-                  </div>
-                `).join('')}
+                ${bottomCards.map((c, i) => buildToastCardHtml(c, { isFive: true, delay: (i + 3) * 0.06 })).join('')}
               </div>
             ` : ''}
           </div>
@@ -1261,8 +1193,8 @@
       const c = state.pool.find(item => item.id === id);
       if (!c) return;
       const isLocked = !(state.owned[c.id] > 0);
-      document.getElementById('resultContent').innerHTML = buildSingleCardHtml(c, isLocked);
-      document.getElementById('resultCloseBtn').textContent = '关闭';
+      document.getElementById('resultContent').innerHTML = buildToastCardHtml(c, { isFive: false, isLocked });
+      document.getElementById('resultCloseBtn').textContent = 'Close';
       document.getElementById('resultScreen').classList.add('show');
     }
 
@@ -1276,7 +1208,7 @@
       const fallbackIcon = document.getElementById('cIcon').value.trim();
       const icon = uploadedDataUrl || fallbackIcon || '✨';
       const quote = document.getElementById('cQuote').value.trim() || '';
-      if (!name) return alert('先写个角色名字呀！');
+      if (!name) return alert('Please enter a card name first.');
 
       state.pool.unshift({ id: 'u_' + Date.now(), name, stars, icon, quote });
       if (!save()) {
@@ -1292,13 +1224,13 @@
     }
 
     function delCard(id) {
-      if (state.pool.length <= 1) return alert('至少保留一张卡！');
+      if (state.pool.length <= 1) return alert('Please keep at least one card in the pool.');
       state.pool = state.pool.filter(c => c.id !== id);
       save();
     }
 
     function resetSave() {
-      if (!confirm('确定清空抽卡记录、图鉴拥有数和保底计数吗？（自定义卡片、图片及原石/粉球都会保留）')) return;
+      if (!confirm('Clear wish history, owned counts, and pity counters? (Custom cards, images, and Potatoes will be kept.)')) return;
       state.history = [];
       state.owned = {};
       state.pity5 = 0;
@@ -1307,9 +1239,7 @@
       save();
     }
 
-
     function renderUI() {
-      document.getElementById('gemsText').textContent = state.gems;
       document.getElementById('fatesText').textContent = state.fates;
       document.getElementById('pity5').textContent = Math.max(0, 80 - state.pity5);
       document.getElementById('pity4').textContent = Math.max(0, 10 - state.pity4);
@@ -1317,12 +1247,13 @@
       document.getElementById('pity4Bar').style.width = Math.min(100, (state.pity4 / 10) * 100) + '%';
 
       const ownedNum = state.pool.filter(c => state.owned[c.id] > 0).length;
-      document.getElementById('totalPulls').textContent = state.totalPulls;
-      document.getElementById('totalPullsBadge').textContent = state.totalPulls + ' 抽';
+      const pullLabel = state.totalPulls === 1 ? '1 pull' : `${state.totalPulls} pulls`;
+      document.getElementById('totalPulls').textContent = pullLabel;
+      document.getElementById('totalPullsBadge').textContent = pullLabel;
       document.getElementById('totalCount').textContent = state.pool.length;
       document.getElementById('ownedCount').textContent = ownedNum;
-      document.getElementById('ownedBadge').textContent = ownedNum + '/' + state.pool.length;
-      document.getElementById('storageTip').textContent = `本地存储已用 ${getStorageMB()} MB / 约 5 MB`;
+      document.getElementById('ownedBadge').textContent = `${ownedNum}/${state.pool.length}`;
+      document.getElementById('storageTip').textContent = `Local storage used: ${getStorageMB()} MB / ~5 MB`;
 
       document.getElementById('albumGrid').innerHTML = state.pool.map(c => {
         const cnt = state.owned[c.id] || 0;
@@ -1331,13 +1262,13 @@
             <div class="star-tag s${c.stars}" style="margin:0 0 4px;">${'★'.repeat(c.stars)}</div>
             <div class="avatar">${renderIcon(c.icon)}</div>
             <div style="font-size:0.74rem;font-weight:700;color:var(--text);">${esc(c.name)}</div>
-            <div style="font-size:0.65rem;color:var(--sub);margin-top:2px;">${cnt > 0 ? '拥有 ×' + cnt : '未解锁'}</div>
+            <div style="font-size:0.65rem;color:var(--sub);margin-top:2px;">${cnt > 0 ? 'Owned ×' + cnt : 'Locked'}</div>
           </div>
         `;
       }).join('');
 
       document.getElementById('historyList').innerHTML = state.history.length === 0
-        ? '<div style="text-align:center;color:var(--sub);padding:24px;font-size:0.85rem;">还没有抽卡记录</div>'
+        ? '<div style="text-align:center;color:var(--sub);padding:24px;font-size:0.85rem;">No wish history yet</div>'
         : state.history.map(h => `
           <div class="list-row">
             <div class="list-left">
@@ -1355,7 +1286,7 @@
             <span class="star-tag s${c.stars}">${c.stars}★</span>
             <span class="list-name">${esc(c.name)}</span>
           </div>
-          <button class="btn-danger" onclick="resetSave()">清空抽卡记录</button>
+          <button class="btn-ghost" style="color:#be123c;" onclick="delCard('${esc(c.id)}')">Delete</button>
         </div>
       `).join('');
     }
@@ -1367,11 +1298,13 @@
     });
 
     renderUI();
-  if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
-</script>
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
 </body>
 </html>
+
 
 
