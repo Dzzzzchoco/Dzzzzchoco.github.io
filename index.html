@@ -714,5 +714,661 @@
       width: 100%;
     }
     .five-slot {
-      width: calc((1
+      width: calc((100% - 20px) / 3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transform: translateY(22px) scale(0.86);
+      opacity: 0;
+      animation: popUp 0.36s cubic-bezier(0.2, 0.85, 0.35, 1.15) forwards;
+    }
+    .five-name {
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #1d1d1f;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .five-slot .pull-card {
+      max-width: calc(30vh * 0.6);
+      border-radius: 16px;
+    }
+    .five-slot .pull-stars {
+      max-width: calc(100% - 10px);
+      padding: 4px 8px;
+      font-size: clamp(0.5rem, 2.2vw, 0.66rem);
+      letter-spacing: 0.5px;
+    }
+    .five-slot .pull-stars.top { top: 6px; }
+    .five-slot .pull-stars.bottom { bottom: 6px; }
+    .five-slot .emoji-media { font-size: 2.35rem; }
+
+    @keyframes popUp {
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* 黑色“收下 / 关闭”按钮 */
+    .confirm-btn {
+      margin-top: 26px;
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      min-width: 128px;
+      padding: 13px 38px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    .confirm-btn:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+
+  <main class="bento">
+    <!-- 顶部栏：品牌 + 原石 + 粉球 -->
+    <div class="tile span-2 brand-tile">
+      <div class="brand-icon">
+        <img src="icon.png" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
+      </div>
+      <div class="brand-meta">
+        <div class="brand-title">Shin-chan</div>
+        <div class="brand-sub">抽卡祈愿 · Bento</div>
+      </div>
+    </div>
+
+    <div class="tile currency-tile">
+      <div class="curr-top">
+        <span class="curr-label">原石</span>
+        <button class="curr-add" onclick="addGems(1600)" aria-label="增加原石">+</button>
+      </div>
+      <div class="curr-val">💎 <span id="gemsText">1600</span></div>
+    </div>
+
+    <div class="tile currency-tile">
+      <div class="curr-top">
+        <span class="curr-label">粉球</span>
+        <button class="curr-add" onclick="addFates(10)" aria-label="增加粉球">+</button>
+      </div>
+      <div class="curr-val">🎟️ <span id="fatesText">20</span></div>
+    </div>
+
+    <!-- 主视觉 Hero 卡 -->
+    <section class="tile span-4 hero-tile">
+      <div class="hero-bg-mark">✦</div>
+      <div class="hero-badge-row">
+        <span class="up-pill">UP! 限定卡池</span>
+        <span class="rate-pill">80抽保底出金</span>
+      </div>
+      <div class="hero-center">
+        <div class="hero-face">
+          <img src="icon.png" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
+        </div>
+        <h1>Shin-chan · 祈愿池</h1>
+        <p>65抽起概率递增 · 10抽必出四星以上</p>
+      </div>
+    </section>
+
+    <!-- 保底状态双卡片 -->
+    <div class="tile span-2 pity-tile gold">
+      <div class="pity-top">
+        <span>★★★★★ 金光保底</span>
+        <span>/ 80</span>
+      </div>
+      <div class="pity-num"><strong id="pity5">80</strong><span>抽后必出</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pity5Bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="tile span-2 pity-tile purple">
+      <div class="pity-top">
+        <span>★★★★ 紫光保底</span>
+        <span>/ 10</span>
+      </div>
+      <div class="pity-num"><strong id="pity4">10</strong><span>抽后必出</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pity4Bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- 祈愿操作双卡片（单抽 & 5连抽） -->
+    <button class="tile span-2 pressable wish-tile single" onclick="startWish(1)">
+      <span class="w-title">祈愿 1 次</span>
+      <span class="w-cost">🎟️ × 1</span>
+    </button>
+
+    <button class="tile span-2 pressable wish-tile five" onclick="startWish(5)">
+      <span class="w-title">祈愿 5 次</span>
+      <span class="w-cost">🎟️ × 5</span>
+    </button>
+
+    <!-- 4个正方形功能磁贴 -->
+    <button class="nav-tile pressable" onclick="openModal('albumModal')">
+      <div class="nav-badge album">📖</div>
+      <div class="nav-title">图鉴</div>
+      <div class="nav-sub" id="ownedBadge">0/0</div>
+    </button>
+
+    <button class="nav-tile pressable" onclick="openModal('historyModal')">
+      <div class="nav-badge history">🕒</div>
+      <div class="nav-title">历史</div>
+      <div class="nav-sub" id="totalPullsBadge">0 抽</div>
+    </button>
+
+    <button class="nav-tile pressable" onclick="openModal('manageModal')">
+      <div class="nav-badge manage">✨</div>
+      <div class="nav-title">加新卡</div>
+      <div class="nav-sub">相册选图</div>
+    </button>
+
+    <button class="nav-tile pressable" onclick="claimFree()">
+      <div class="nav-badge free">🎁</div>
+      <div class="nav-title">领原石</div>
+      <div class="nav-sub">+1600</div>
+    </button>
+  </main>
+
+  <!-- 流星动画层 -->
+  <div class="wish-anim" id="wishAnim" onclick="skipAnim()">
+    <button class="skip-btn" onclick="event.stopPropagation(); skipAnim()">跳过 ›</button>
+    <div id="cometBox"></div>
+  </div>
+
+  <!-- 结算 / 图鉴放大预览层 -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-inner">
+      <div id="resultContent" style="width:100%;display:flex;justify-content:center;"></div>
+      <button class="confirm-btn" id="resultCloseBtn" onclick="closeResult()">收下</button>
+    </div>
+  </div>
+
+  <!-- 图鉴弹窗 -->
+  <div class="modal" id="albumModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>图鉴 (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
+        <button class="modal-close" onclick="closeModal('albumModal')">完成</button>
+      </div>
+      <div class="modal-body"><div class="grid" id="albumGrid"></div></div>
+    </div>
+  </div>
+
+  <!-- 历史记录弹窗 -->
+  <div class="modal" id="historyModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>抽卡历史 (<span id="totalPulls">0</span> 抽)</h2>
+        <button class="modal-close" onclick="closeModal('historyModal')">完成</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:10px;text-align:right;">
+          <button class="btn-danger" onclick="resetSave()">清空全部存档</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡池管理弹窗 -->
+  <div class="modal" id="manageModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>自定义卡池</h2>
+        <button class="modal-close" onclick="closeModal('manageModal')">完成</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-card">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="cName" placeholder="角色名（如：Historia Reiss）" />
+            <select id="cStar" style="width:92px;">
+              <option value="5">5★ 金</option>
+              <option value="4">4★ 紫</option>
+              <option value="3">3★ 蓝</option>
+            </select>
+          </div>
+
+          <!-- 手机相册上传 -->
+          <input type="file" id="cFile" accept="image/*" hidden onchange="handleImagePick(event)" />
+          <label for="cFile" class="upload-box" id="uploadLabel">
+            <span>🖼️</span>
+            <span id="uploadLabelText">从手机相册选图片（自动压缩保存到本地）</span>
+          </label>
+
+          <!-- 预览区 -->
+          <div class="preview-row" id="imgPreviewBox">
+            <div class="preview-left">
+              <div class="preview-thumb"><img id="imgPreviewEl" class="card-img" alt="预览" /></div>
+              <div class="preview-meta">
+                已选中图片
+                <span id="imgSizeText">已压缩</span>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost" onclick="clearPickedImage()">移除</button>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <input id="cIcon" placeholder="不选图片时：可填 Emoji（如 🐸）或图片链接" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="cQuote" placeholder="备注（可选）" />
+            <button type="button" class="modal-close" style="white-space:nowrap;border-radius:12px;" onclick="addCard()">添加</button>
+          </div>
+        </div>
+
+        <div class="storage-tip" id="storageTip">本地存储已用 0.00 MB / 约 5 MB</div>
+        <div id="manageList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'silly_wisher_pwa_v1';
+    const DEFAULT_POOL = [
+      { id: 's1', name: '秃头旅行者', stars: 5, icon: '🧑‍🦲', quote: '为了变强，我失去了头发。' },
+      { id: 's2', name: '草神·纳西妲(大头)', stars: 5, icon: '🥦', quote: '大家都说我像一颗西蓝花。' },
+      { id: 's3', name: '钟离·没钱帝君', stars: 5, icon: '💸', quote: '这顿饭…记在往生堂账上。' },
+      { id: 's4', name: '雷电将军(煮饭版)', stars: 5, icon: '🍳', quote: '我只会劈闪电，不会开火。' },
+      { id: 's5', name: '派蒙(应急食品)', stars: 4, icon: '🍔', quote: '再喊我应急食品就生气了！' },
+      { id: 's6', name: '班尼特·真倒霉', stars: 4, icon: '🤕', quote: '刚出门又被石头砸到了。' },
+      { id: 's7', name: '芭芭拉(破音版)', stars: 4, icon: '🎤', quote: '闪耀吧——咳咳咳！' },
+      { id: 's8', name: '七七·忘吃药', stars: 4, icon: '🧟', quote: '那个…我是谁来着？' },
+      { id: 's9', name: '生锈的大葱', stars: 3, icon: '🧅', quote: '物理伤害 +1，味道 +99。' },
+      { id: 's10', name: '无敌平底锅', stars: 3, icon: '🍳', quote: '居家旅行必备神器。' },
+      { id: 's11', name: '史莱姆凝液', stars: 3, icon: '💧', quote: '黏糊糊的，不好吃。' },
+      { id: 's12', name: '神秘蓝砖头', stars: 3, icon: '🧱', quote: '又是一发蓝天白云！' }
+    ];
+
+    let state = load();
+    let animTimer = null;
+    let pendingResults = [];
+    let pendingBest = 3;
+    let uploadedDataUrl = '';
+
+    function load() {
+      try {
+        const s = localStorage.getItem(KEY);
+        if (s) return JSON.parse(s);
+      } catch (e) {}
+      return {
+        gems: 1600,
+        fates: 20,
+        pity5: 0,
+        pity4: 0,
+        totalPulls: 0,
+        pool: DEFAULT_POOL,
+        owned: {},
+        history: []
+      };
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        renderUI();
+        return true;
+      } catch (e) {
+        alert('手机本地存储空间已满，请先在卡池管理里删除几张旧图片卡再试。');
+        return false;
+      }
+    }
+
+    function getStorageMB() {
+      try {
+        const raw = localStorage.getItem(KEY) || '';
+        return ((raw.length * 2) / (1024 * 1024)).toFixed(2);
+      } catch (e) {
+        return '0.00';
+      }
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+      ));
+    }
+
+    function isImageSrc(src) {
+      return typeof src === 'string' && /^(https?:\/\/|data:image\/)/i.test(src);
+    }
+
+    function renderIcon(icon) {
+      if (isImageSrc(icon)) {
+        return `<img class="card-img" src="${esc(icon)}" alt="card" />`;
+      }
+      return esc(icon || '✨');
+    }
+
+    function renderCardMedia(icon) {
+      if (isImageSrc(icon)) {
+        return `<img class="card-img" src="${esc(icon)}" alt="card" />`;
+      }
+      return `<span class="emoji-media">${esc(icon || '✨')}</span>`;
+    }
+
+    function buildSingleCardHtml(c, isLocked = false) {
+      return `
+        <div class="single-result ${isLocked ? 'is-locked' : ''}">
+          <div class="pull-name">${esc(c.name)}</div>
+          <div class="pull-card s${c.stars}">
+            <div class="pull-stars top">${'★'.repeat(c.stars)}</div>
+            <div class="pull-media s${c.stars}">${renderCardMedia(c.icon)}</div>
+          </div>
+          ${isLocked ? '<div class="pull-locked-tip">尚未解锁</div>' : ''}
+        </div>
+      `;
+    }
+
+    function handleImagePick(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        alert('请选择图片文件哦！');
+        event.target.value = '';
+        return;
+      }
+
+      const labelText = document.getElementById('uploadLabelText');
+      labelText.textContent = '压缩处理中...';
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        labelText.textContent = '从手机相册选图片（自动压缩保存到本地）';
+        alert('读取图片失败，请换一张再试。');
+      };
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => {
+          labelText.textContent = '从手机相册选图片（自动压缩保存到本地）';
+          alert('不支持该图片格式，请换一张 PNG / JPG 图片。');
+        };
+        img.onload = () => {
+          const maxSide = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          uploadedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const kb = Math.max(1, Math.round((uploadedDataUrl.length * 0.75) / 1024));
+
+          document.getElementById('imgPreviewEl').src = uploadedDataUrl;
+          document.getElementById('imgSizeText').textContent = `已压缩至约 ${kb} KB（${w}×${h}）`;
+          document.getElementById('imgPreviewBox').classList.add('show');
+          labelText.textContent = '重新选择图片';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearPickedImage() {
+      uploadedDataUrl = '';
+      document.getElementById('imgPreviewEl').removeAttribute('src');
+      document.getElementById('imgPreviewBox').classList.remove('show');
+      document.getElementById('uploadLabelText').textContent = '从手机相册选图片（自动压缩保存到本地）';
+      document.getElementById('cFile').value = '';
+    }
+
+    function addGems(n) { state.gems += n; save(); }
+    function addFates(n) { state.fates += n; save(); }
+    function claimFree() {
+      state.fates += 10;
+      state.gems += 1600;
+      save();
+      alert('🎉 领取成功！白嫖 1600 原石 + 10 颗粉球！');
+    }
+
+    function rollStar() {
+      state.pity5++;
+      state.pity4++;
+      state.totalPulls++;
+
+      let rate5 = 0.016;
+      if (state.pity5 >= 65) rate5 += (state.pity5 - 64) * 0.06;
+      if (state.pity5 >= 80) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
+      }
+      const r = Math.random();
+      if (r < rate5) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
+      }
+      if (state.pity4 >= 10 || r < rate5 + 0.13) {
+        state.pity4 = 0;
+        return 4;
+      }
+      return 3;
+    }
+
+    function pickCard(stars) {
+      let arr = state.pool.filter(c => c.stars === stars);
+      if (!arr.length) arr = state.pool;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function startWish(count) {
+      if (state.fates < count) {
+        if (state.gems >= count * 160) {
+          state.gems -= count * 160;
+          state.fates += count;
+        } else {
+          alert('粉球和原石不够啦！点右下角「领原石」白嫖一波吧！');
+          return;
+        }
+      }
+      state.fates -= count;
+
+      const results = [];
+      let best = 3;
+      const now = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+
+      for (let i = 0; i < count; i++) {
+        const star = rollStar();
+        const card = pickCard(star);
+        results.push(card);
+        state.owned[card.id] = (state.owned[card.id] || 0) + 1;
+        state.history.unshift({ name: card.name, stars: card.stars, time: now });
+        if (star > best) best = star;
+      }
+      state.history = state.history.slice(0, 100);
+      save();
+
+      pendingResults = results;
+      pendingBest = best;
+
+      const color = best === 5 ? '#f59e0b' : best === 4 ? '#8b5cf6' : '#3b82f6';
+      const box = document.getElementById('cometBox');
+      box.innerHTML = `<div class="comet" style="background:linear-gradient(to bottom,transparent,${color},#fff);box-shadow:0 0 36px ${color};"></div><div class="flash"></div>`;
+      document.getElementById('wishAnim').classList.add('show');
+
+      if (navigator.vibrate) {
+        if (best === 5) navigator.vibrate([80, 40, 150]);
+        else if (best === 4) navigator.vibrate(60);
+      }
+
+      clearTimeout(animTimer);
+      animTimer = setTimeout(showResult, 1300);
+    }
+
+    function skipAnim() {
+      clearTimeout(animTimer);
+      showResult();
+    }
+
+    function showResult() {
+      document.getElementById('wishAnim').classList.remove('show');
+      const box = document.getElementById('resultContent');
+      document.getElementById('resultCloseBtn').textContent = '收下';
+
+      if (pendingResults.length === 1) {
+        box.innerHTML = buildSingleCardHtml(pendingResults[0], false);
+      } else {
+        const topCards = pendingResults.slice(0, 3);
+        const bottomCards = pendingResults.slice(3, 5);
+        box.innerHTML = `
+          <div class="five-result">
+            <div class="five-row">
+              ${topCards.map((c, i) => `
+                <div class="five-slot" style="animation-delay:${i * 0.06}s">
+                  <div class="five-name">${esc(c.name)}</div>
+                  <div class="pull-card s${c.stars}">
+                    <div class="pull-stars top">${'★'.repeat(c.stars)}</div>
+                    <div class="pull-media s${c.stars}">${renderCardMedia(c.icon)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${bottomCards.length ? `
+              <div class="five-row">
+                ${bottomCards.map((c, i) => `
+                  <div class="five-slot" style="animation-delay:${(i + 3) * 0.06}s">
+                    <div class="pull-card s${c.stars}">
+                      <div class="pull-media s${c.stars}">${renderCardMedia(c.icon)}</div>
+                      <div class="pull-stars bottom">${'★'.repeat(c.stars)}</div>
+                    </div>
+                    <div class="five-name">${esc(c.name)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+      document.getElementById('resultScreen').classList.add('show');
+    }
+
+    function viewAlbumCard(id) {
+      const c = state.pool.find(item => item.id === id);
+      if (!c) return;
+      const isLocked = !(state.owned[c.id] > 0);
+      document.getElementById('resultContent').innerHTML = buildSingleCardHtml(c, isLocked);
+      document.getElementById('resultCloseBtn').textContent = '关闭';
+      document.getElementById('resultScreen').classList.add('show');
+    }
+
+    function closeResult() { document.getElementById('resultScreen').classList.remove('show'); }
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function addCard() {
+      const name = document.getElementById('cName').value.trim();
+      const stars = Number(document.getElementById('cStar').value);
+      const fallbackIcon = document.getElementById('cIcon').value.trim();
+      const icon = uploadedDataUrl || fallbackIcon || '✨';
+      const quote = document.getElementById('cQuote').value.trim() || '';
+      if (!name) return alert('先写个角色名字呀！');
+
+      state.pool.unshift({ id: 'u_' + Date.now(), name, stars, icon, quote });
+      if (!save()) {
+        state.pool.shift();
+        renderUI();
+        return;
+      }
+
+      document.getElementById('cName').value = '';
+      document.getElementById('cIcon').value = '';
+      document.getElementById('cQuote').value = '';
+      clearPickedImage();
+    }
+
+    function delCard(id) {
+      if (state.pool.length <= 1) return alert('至少保留一张卡！');
+      state.pool = state.pool.filter(c => c.id !== id);
+      save();
+    }
+
+    function resetSave() {
+      if (!confirm('确定清空所有抽卡记录和图鉴吗？')) return;
+      localStorage.removeItem(KEY);
+      state = load();
+      save();
+    }
+
+    function renderUI() {
+      document.getElementById('gemsText').textContent = state.gems;
+      document.getElementById('fatesText').textContent = state.fates;
+      document.getElementById('pity5').textContent = Math.max(0, 80 - state.pity5);
+      document.getElementById('pity4').textContent = Math.max(0, 10 - state.pity4);
+      document.getElementById('pity5Bar').style.width = Math.min(100, (state.pity5 / 80) * 100) + '%';
+      document.getElementById('pity4Bar').style.width = Math.min(100, (state.pity4 / 10) * 100) + '%';
+
+      const ownedNum = state.pool.filter(c => state.owned[c.id] > 0).length;
+      document.getElementById('totalPulls').textContent = state.totalPulls;
+      document.getElementById('totalPullsBadge').textContent = state.totalPulls + ' 抽';
+      document.getElementById('totalCount').textContent = state.pool.length;
+      document.getElementById('ownedCount').textContent = ownedNum;
+      document.getElementById('ownedBadge').textContent = ownedNum + '/' + state.pool.length;
+      document.getElementById('storageTip').textContent = `本地存储已用 ${getStorageMB()} MB / 约 5 MB`;
+
+      document.getElementById('albumGrid').innerHTML = state.pool.map(c => {
+        const cnt = state.owned[c.id] || 0;
+        return `
+          <div class="album-item s${c.stars} ${cnt === 0 ? 'locked' : ''}" data-card-id="${esc(c.id)}" role="button" tabindex="0">
+            <div class="star-tag s${c.stars}" style="margin:0 0 4px;">${'★'.repeat(c.stars)}</div>
+            <div class="avatar">${renderIcon(c.icon)}</div>
+            <div style="font-size:0.74rem;font-weight:700;color:var(--text);">${esc(c.name)}</div>
+            <div style="font-size:0.65rem;color:var(--sub);margin-top:2px;">${cnt > 0 ? '拥有 ×' + cnt : '未解锁'}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('historyList').innerHTML = state.history.length === 0
+        ? '<div style="text-align:center;color:var(--sub);padding:24px;font-size:0.85rem;">还没有抽卡记录</div>'
+        : state.history.map(h => `
+          <div class="list-row">
+            <div class="list-left">
+              <span class="star-tag s${h.stars}">${h.stars}★</span>
+              <span class="list-name">${esc(h.name)}</span>
+            </div>
+            <span style="color:var(--sub);font-size:0.72rem;font-variant-numeric:tabular-nums;flex-shrink:0;">${esc(h.time)}</span>
+          </div>
+        `).join('');
+
+      document.getElementById('manageList').innerHTML = state.pool.map(c => `
+        <div class="list-row">
+          <div class="list-left">
+            <div class="manage-thumb">${renderIcon(c.icon)}</div>
+            <span class="star-tag s${c.stars}">${c.stars}★</span>
+            <span class="list-name">${esc(c.name)}</span>
+          </div>
+          <button class="btn-ghost" style="color:#be123c;" onclick="delCard('${esc(c.id)}')">删除</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('albumGrid').addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.album-item[data-card-id]');
+      if (!cardEl) return;
+      viewAlbumCard(cardEl.getAttribute('data-card-id'));
+    });
+
+    renderUI();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
+
 
