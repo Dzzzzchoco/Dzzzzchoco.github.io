@@ -5,249 +5,483 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Silly 星穹祈愿</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Silly祈愿" />
-  <meta name="theme-color" content="#1f2336" />
-  <!-- 独立 manifest 引用，确保全屏运行 -->
+  <meta name="theme-color" content="#f5f5f7" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #1e2336;
-      --panel: #2b314a;
-      --gold: #ffce4b;
-      --gold-glow: #ffaa00;
-      --purple: #b86cff;
-      --blue: #52a5ff;
-      --text: #fff8eb;
-      --sub: #b4bcd6;
-      --btn-cream: #ece5d8;
-      --btn-text: #4a453c;
+      --canvas: #f5f5f7;
+      --card: #ffffff;
+      --card-dark: #1d1d1f;
+      --line: rgba(0, 0, 0, 0.07);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      --text: #1d1d1f;
+      --sub: #6e6e73;
+
+      /* Bento 低饱和强调色 */
+      --gold-bg: #fff8e6;
+      --gold-border: #f3dc98;
+      --gold-accent: #f59e0b;
+      --gold-deep: #92400e;
+
+      --purple-bg: #f6f0ff;
+      --purple-border: #dfd0fb;
+      --purple-accent: #8b5cf6;
+      --purple-deep: #5b21b6;
+
+      --blue-bg: #eef6ff;
+      --blue-border: #c9e2ff;
+      --blue-accent: #3b82f6;
+
+      --mint-bg: #ecfdf5;
+      --mint-accent: #10b981;
+
+      --rose-bg: #fff1f2;
+      --rose-accent: #f43f5e;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; background: var(--canvas); }
     body {
-      margin: 0;
-      padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
-      font-family: "Comic Sans MS", "PingFang SC", "Hiragino Sans GB", sans-serif;
-      background: radial-gradient(circle at top, #313a5c 0%, #1c2033 65%, #131624 100%);
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
     }
 
-    /* 顶部原石/纠缠之缘栏 */
-    .top-bar {
+    /* Bento 总网格容器 */
+    .bento {
+      width: 100%;
+      max-width: 500px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .tile.pressable { cursor: pointer; }
+    .tile.pressable:active { transform: scale(0.96); }
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: span 4; }
+
+    /* 顶部标题 & 货币 Bento 行 */
+    .brand-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 18px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: #1d1d1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .brand-meta { min-width: 0; }
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--sub);
+      margin-top: 1px;
+    }
+
+    .currency-tile {
+      padding: 10px 10px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+    .curr-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 4px;
-      gap: 8px;
-      flex-wrap: wrap;
     }
-    .app-title {
-      font-size: 1.1rem;
-      font-weight: 900;
-      color: var(--gold);
-      text-shadow: 0 2px 8px rgba(255, 206, 75, 0.35);
-      letter-spacing: 0.5px;
-    }
-    .currency-group {
-      display: flex;
-      gap: 8px;
-    }
-    .pill {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .pill button {
-      background: var(--gold);
-      color: #2b2100;
-      border: none;
-      border-radius: 50%;
+    .curr-label { font-size: 0.66rem; color: var(--sub); font-weight: 600; }
+    .curr-add {
       width: 18px;
       height: 18px;
-      font-size: 0.8rem;
-      font-weight: 900;
+      border-radius: 999px;
+      border: none;
+      background: #f2f2f5;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
       line-height: 18px;
       padding: 0;
       cursor: pointer;
     }
+    .curr-add:active { background: #e2e2e7; }
+    .curr-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
 
-    /* 恶搞海报 Banner */
-    .banner-card {
+    /* 深色高对比主视觉 Hero 卡（Bento 灵魂） */
+    .hero-tile {
       position: relative;
-      flex: 1;
-      min-height: 280px;
-      max-height: 410px;
-      margin: 6px 0 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #2d3866 0%, #4b316e 55%, #232a47 100%);
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      background: radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.28), transparent 45%),
+                  radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.26), transparent 48%),
+                  linear-gradient(150deg, #1d1d1f 0%, #2a2c36 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 26px;
+      min-height: 230px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px;
       overflow: hidden;
     }
-    .banner-bg-emoji {
-      position: absolute;
-      right: -10px;
-      bottom: 10px;
-      font-size: 9rem;
-      opacity: 0.2;
-      transform: rotate(-12deg);
-      pointer-events: none;
-    }
-    .banner-badge {
-      align-self: flex-start;
-      background: #e05a47;
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1.5px solid #fff;
-      transform: rotate(-2deg);
-    }
-    .banner-hero {
-      position: relative;
+    .hero-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       z-index: 2;
+    }
+    .up-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+    .rate-pill {
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.62);
+      font-weight: 600;
+    }
+    .hero-center {
       text-align: center;
       margin: auto 0;
+      padding: 8px 0;
+      z-index: 2;
     }
-    .banner-hero .face {
-      font-size: 5rem;
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
-      animation: bob 2.4s ease-in-out infinite;
+    .hero-face {
+      font-size: 4.5rem;
+      line-height: 1.1;
+      display: inline-block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+      animation: bob 2.6s ease-in-out infinite;
     }
     @keyframes bob {
       0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-10px) rotate(3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
     }
-    .banner-hero h1 {
-      margin: 6px 0 4px;
-      font-size: 1.55rem;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 2px 2px 0 #1f1b38;
+    .hero-center h1 {
+      margin: 8px 0 4px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
     }
-    .banner-hero p {
+    .hero-center p {
       margin: 0;
-      font-size: 0.85rem;
-      color: #ffe4a1;
-      font-weight: 700;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.7);
     }
-    .pity-row {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      background: rgba(0,0,0,0.4);
-      padding: 6px 12px;
-      border-radius: 10px;
-      color: var(--sub);
+    .hero-bg-mark {
+      position: absolute;
+      right: -14px;
+      bottom: -24px;
+      font-size: 8.5rem;
+      opacity: 0.09;
+      transform: rotate(-14deg);
+      pointer-events: none;
     }
-    .pity-row strong { color: var(--gold); }
 
-    /* 底部按钮栏（Silly Wisher 经典米色按钮） */
-    .bottom-controls {
+    /* 双保底进度 Bento 卡片 */
+    .pity-tile {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding-bottom: 12px;
+      gap: 8px;
+      padding: 13px 14px;
     }
-    .wish-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .pity-tile.gold { background: var(--gold-bg); border-color: var(--gold-border); }
+    .pity-tile.purple { background: var(--purple-bg); border-color: var(--purple-border); }
+    .pity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
     }
-    .btn-wish {
-      background: var(--btn-cream);
-      color: var(--btn-text);
-      border: 2.5px solid #c9bea7;
+    .pity-tile.gold .pity-top { color: var(--gold-deep); }
+    .pity-tile.purple .pity-top { color: var(--purple-deep); }
+    .pity-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+    .pity-num span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--sub);
+      margin-left: 3px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
       border-radius: 999px;
-      padding: 12px 10px;
-      font-size: 0.96rem;
-      font-weight: 900;
+      background: rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .pity-tile.gold .progress-fill { background: var(--gold-accent); }
+    .pity-tile.purple .progress-fill { background: var(--purple-accent); }
+
+    /* 祈愿按钮 Bento 卡片 */
+    .wish-tile {
+      border: 1px solid var(--line);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
       cursor: pointer;
-      box-shadow: 0 4px 0 #9e9481;
+      text-align: left;
+      width: 100%;
+    }
+    .wish-tile.single {
+      background: #ffffff;
+      color: var(--text);
+    }
+    .wish-tile.ten {
+      background: linear-gradient(135deg, #ffd15c 0%, #f59e0b 100%);
+      color: #2b1800;
+      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
+    }
+    .wish-tile .w-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .wish-tile .w-cost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .wish-tile.single .w-cost { background: #f2f2f5; color: var(--sub); }
+    .wish-tile.ten .w-cost { background: rgba(255, 255, 255, 0.55); color: #522d00; }
+
+    /* 4 个正方形导航 Bento 小磁贴 */
+    .nav-tile {
+      padding: 12px 8px;
+      border-radius: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: transform 0.1s;
-    }
-    .btn-wish:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #9e9481;
-    }
-    .btn-wish .cost {
-      font-size: 0.74rem;
-      color: #a8546d;
-      margin-top: 2px;
-    }
-    .nav-btns {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .btn-nav {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      text-align: center;
+      gap: 5px;
       cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--card);
     }
+    .nav-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    .nav-badge.album { background: var(--mint-bg); }
+    .nav-badge.history { background: var(--blue-bg); }
+    .nav-badge.manage { background: var(--rose-bg); }
+    .nav-badge.free { background: var(--gold-bg); }
+    .nav-title { font-size: 0.78rem; font-weight: 800; color: var(--text); }
+    .nav-sub { font-size: 0.65rem; color: var(--sub); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-    /* 通用弹窗面板（图鉴 / 历史 / 卡池 / 白嫖原石） */
+    /* 通用弹窗（Bento 浅色面板） */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(16, 19, 32, 0.96);
+      background: rgba(245, 245, 247, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       z-index: 500;
       display: none;
       flex-direction: column;
       padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
     }
     .modal.show { display: flex; }
+    .modal-inner {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
       margin-bottom: 12px;
     }
-    .modal-header h2 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    .modal-header h2 { margin: 0; font-size: 1.18rem; font-weight: 800; color: var(--text); }
     .modal-close {
-      background: #e05a47;
+      background: var(--text);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 5px 14px;
-      font-weight: 800;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .modal-body { flex: 1; overflow-y: auto; }
+    .modal-body { flex: 1; overflow-y: auto; padding-bottom: 20px; }
 
-    /* 流星全屏动画 */
+    /* 图鉴网格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      gap: 10px;
+    }
+    .album-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .album-item.s5 { background: var(--gold-bg); border-color: var(--gold-border); }
+    .album-item.s4 { background: var(--purple-bg); border-color: var(--purple-border); }
+    .album-item.locked { opacity: 0.42; filter: grayscale(1); background: #ececef; border-color: transparent; box-shadow: none; }
+    .album-item .avatar {
+      font-size: 2rem;
+      height: 48px;
+      width: 48px;
+      margin: 4px auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.75);
+      overflow: hidden;
+    }
+    .album-item .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* 列表卡片 */
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 11px 14px;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .star-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    .star-tag.s5 { background: var(--gold-bg); color: var(--gold-deep); border: 1px solid var(--gold-border); }
+    .star-tag.s4 { background: var(--purple-bg); color: var(--purple-deep); border: 1px solid var(--purple-border); }
+    .star-tag.s3 { background: var(--blue-bg); color: #1d4ed8; border: 1px solid var(--blue-border); }
+
+    .btn-ghost {
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--sub);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: var(--rose-bg);
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: #f5f5f7;
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      background: #fff;
+      border-color: var(--text);
+    }
+
+    /* 流星全屏动画（深空背景更衬光效） */
     .wish-anim {
       position: fixed;
       inset: 0;
-      background: #070914;
+      background: #0a0b10;
       z-index: 900;
       display: none;
       align-items: center;
@@ -260,11 +494,11 @@
       top: calc(env(safe-area-inset-top) + 16px);
       right: 18px;
       color: #fff;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       z-index: 10;
@@ -273,11 +507,11 @@
       position: absolute;
       top: -20%;
       right: -20%;
-      width: 14px;
+      width: 12px;
       height: 260px;
       border-radius: 999px;
       transform: rotate(48deg);
-      animation: shoot 1.3s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+      animation: shoot 1.25s cubic-bezier(0.3, 0, 0.2, 1) forwards;
     }
     .comet::after {
       content: "✦";
@@ -285,13 +519,13 @@
       bottom: -18px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 2.8rem;
+      font-size: 2.6rem;
       color: #fff;
     }
     @keyframes shoot {
       0% { top: -25%; right: -15%; opacity: 1; transform: rotate(48deg) scale(0.7); }
       75% { top: 48%; right: 48%; opacity: 1; transform: rotate(48deg) scale(1.2); }
-      100% { top: 60%; right: 60%; opacity: 0; transform: rotate(48deg) scale(2.5); }
+      100% { top: 60%; right: 60%; opacity: 0; transform: rotate(48deg) scale(2.4); }
     }
     .flash {
       position: fixed;
@@ -299,7 +533,7 @@
       background: #fff;
       opacity: 0;
       pointer-events: none;
-      animation: flashBang 0.45s ease-out 0.95s forwards;
+      animation: flashBang 0.45s ease-out 0.9s forwards;
     }
     @keyframes flashBang {
       0% { opacity: 0; }
@@ -307,235 +541,313 @@
       100% { opacity: 0; }
     }
 
-    /* 十连竖条结算界面（Silly Wisher 灵魂复刻） */
+    /* 结算界面（Bento 卡片式） */
     .result-screen {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, #2e3859 0%, #101424 100%);
+      background: rgba(245, 245, 247, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       z-index: 950;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 12px;
+      padding: calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 20px);
     }
     .result-screen.show { display: flex; }
+    .result-heading {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
     .result-strips {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
       width: 100%;
       max-width: 720px;
-      height: 56vh;
-      max-height: 360px;
-      overflow-x: auto;
-      padding: 10px 4px;
+    }
+    @media (min-width: 720px) {
+      .result-strips {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        height: 280px;
+      }
     }
     .strip {
-      flex: 1;
-      min-width: 58px;
-      max-width: 110px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.65));
-      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 4px;
+      padding: 12px 4px;
+      min-height: 152px;
       text-align: center;
-      transform: translateY(40px) scale(0.8);
+      transform: translateY(24px) scale(0.85);
       opacity: 0;
-      animation: popUp 0.35s ease-out forwards;
+      animation: popUp 0.35s cubic-bezier(0.2, 0.85, 0.35, 1.15) forwards;
     }
     @keyframes popUp {
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
-    .strip.s5 { border-color: var(--gold); box-shadow: 0 0 18px var(--gold-glow); background: linear-gradient(180deg, #5e440a, #1d1507); }
-    .strip.s4 { border-color: var(--purple); box-shadow: 0 0 14px rgba(184, 108, 255, 0.7); background: linear-gradient(180deg, #3c1f5e, #161124); }
-    .strip.s3 { border-color: var(--blue); }
+    .strip.s5 {
+      background: linear-gradient(180deg, #fff6d6 0%, #ffffff 100%);
+      border-color: var(--gold-accent);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+    }
+    .strip.s4 {
+      background: linear-gradient(180deg, #f3e8ff 0%, #ffffff 100%);
+      border-color: var(--purple-accent);
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.2);
+    }
+    .strip.s3 {
+      background: linear-gradient(180deg, #eef6ff 0%, #ffffff 100%);
+      border-color: var(--blue-border);
+    }
     .strip .icon {
-      font-size: 2.2rem;
+      font-size: 2rem;
       margin: auto 0;
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 50%;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.8);
       overflow: hidden;
     }
     .strip .icon img { width: 100%; height: 100%; object-fit: cover; }
-    .strip .sname { font-size: 0.7rem; font-weight: 800; line-height: 1.2; word-break: break-all; }
-    .strip .stars { font-size: 0.65rem; color: var(--gold); letter-spacing: -1px; }
-
-    /* 单抽大图卡片 */
-    .single-reveal {
-      text-align: center;
-      padding: 24px;
+    .strip .sname {
+      font-size: 0.66rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      word-break: break-all;
     }
+    .strip .stars {
+      font-size: 0.62rem;
+      color: var(--gold-accent);
+      letter-spacing: -1px;
+    }
+    .strip.s4 .stars { color: var(--purple-accent); }
+    .strip.s3 .stars { color: var(--blue-accent); }
+
+    /* 单抽 Bento 展示卡 */
+    .single-reveal {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 28px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+    }
+    .single-reveal.s5 { background: linear-gradient(180deg, #fff7d9 0%, #fff 60%); border-color: var(--gold-accent); }
+    .single-reveal.s4 { background: linear-gradient(180deg, #f3e8ff 0%, #fff 60%); border-color: var(--purple-accent); }
+    .single-reveal.s3 { background: linear-gradient(180deg, #eef6ff 0%, #fff 60%); border-color: var(--blue-border); }
     .single-reveal .icon {
-      font-size: 6rem;
-      width: 120px;
-      height: 120px;
+      font-size: 4.8rem;
+      width: 112px;
+      height: 112px;
       margin: 0 auto 14px;
-      border-radius: 50%;
+      border-radius: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255,255,255,0.08);
+      background: #ffffff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
       overflow: hidden;
-      border: 3px solid var(--gold);
-      box-shadow: 0 0 32px rgba(255, 206, 75, 0.5);
     }
     .single-reveal .icon img { width: 100%; height: 100%; object-fit: cover; }
-    .single-reveal h2 { margin: 4px 0; font-size: 1.6rem; }
-    .single-reveal .quote { color: #ffe4a1; font-size: 0.9rem; margin-top: 8px; font-style: italic; }
+    .single-reveal h2 { margin: 6px 0; font-size: 1.45rem; font-weight: 800; color: var(--text); }
+    .single-reveal .quote { color: var(--sub); font-size: 0.86rem; margin-top: 8px; line-height: 1.5; }
 
-    /* 图鉴与列表 */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 10px;
-    }
-    .album-item {
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-      border: 1.5px solid rgba(255,255,255,0.1);
-    }
-    .album-item.locked { opacity: 0.35; filter: grayscale(1); }
-    .album-item .avatar { font-size: 2rem; height: 48px; width: 48px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; }
-    .album-item .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .list-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel);
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-    }
-    input, select {
-      width: 100%;
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #141826;
+    .confirm-btn {
+      margin-top: 22px;
+      background: var(--text);
       color: #fff;
-      font-size: 0.85rem;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 44px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
     }
+    .confirm-btn:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
 
-  <!-- 顶部栏 -->
-  <div class="top-bar">
-    <div class="app-title">🤪 Silly 星穹祈愿</div>
-    <div class="currency-group">
-      <div class="pill">💎 <span id="gemsText">1600</span> <button onclick="addGems(1600)">+</button></div>
-      <div class="pill">🎟️ <span id="fatesText">20</span> <button onclick="addFates(10)">+</button></div>
+  <main class="bento">
+    <!-- 顶部栏：品牌 + 原石 + 粉球 -->
+    <div class="tile span-2 brand-tile">
+      <div class="brand-icon">🤡</div>
+      <div class="brand-meta">
+        <div class="brand-title">Silly 星穹祈愿</div>
+        <div class="brand-sub">灵魂画风 · Bento</div>
+      </div>
     </div>
-  </div>
 
-  <!-- 主卡池海报 -->
-  <div class="banner-card">
-    <div class="banner-bg-emoji">🤣</div>
-    <div class="banner-badge">UP! 灵魂画风限定池</div>
-    <div class="banner-hero">
-      <div class="face">🤡</div>
-      <h1>非酋退散 · 祈愿池</h1>
-      <p>80抽大保底必出金，10抽必出紫！</p>
+    <div class="tile currency-tile">
+      <div class="curr-top">
+        <span class="curr-label">原石</span>
+        <button class="curr-add" onclick="addGems(1600)" aria-label="增加原石">+</button>
+      </div>
+      <div class="curr-val">💎 <span id="gemsText">1600</span></div>
     </div>
-    <div class="pity-row">
-      <span>距离五星金光：<strong id="pity5">80</strong> 抽</span>
-      <span>四星保底：<strong id="pity4">10</strong> 抽</span>
-    </div>
-  </div>
 
-  <!-- 底部操作 -->
-  <div class="bottom-controls">
-    <div class="wish-btns">
-      <button class="btn-wish" onclick="startWish(1)">
-        <span>祈愿 1 次</span>
-        <span class="cost">🎟️ × 1</span>
-      </button>
-      <button class="btn-wish" onclick="startWish(10)">
-        <span>祈愿 10 次</span>
-        <span class="cost">🎟️ × 10</span>
-      </button>
+    <div class="tile currency-tile">
+      <div class="curr-top">
+        <span class="curr-label">粉球</span>
+        <button class="curr-add" onclick="addFates(10)" aria-label="增加粉球">+</button>
+      </div>
+      <div class="curr-val">🎟️ <span id="fatesText">20</span></div>
     </div>
-    <div class="nav-btns">
-      <button class="btn-nav" onclick="openModal('albumModal')">图鉴</button>
-      <button class="btn-nav" onclick="openModal('historyModal')">历史</button>
-      <button class="btn-nav" onclick="openModal('manageModal')">加新卡</button>
-      <button class="btn-nav" onclick="claimFree()">领原石</button>
+
+    <!-- 主视觉 Hero 卡 -->
+    <section class="tile span-4 hero-tile">
+      <div class="hero-bg-mark">✦</div>
+      <div class="hero-badge-row">
+        <span class="up-pill">UP! 限定恶搞池</span>
+        <span class="rate-pill">80抽保底出金</span>
+      </div>
+      <div class="hero-center">
+        <div class="hero-face">🤡</div>
+        <h1>非酋退散 · 祈愿池</h1>
+        <p>65抽起概率递增 · 10抽必出四星以上</p>
+      </div>
+    </section>
+
+    <!-- 保底状态双卡片 -->
+    <div class="tile span-2 pity-tile gold">
+      <div class="pity-top">
+        <span>★★★★★ 金光保底</span>
+        <span>/ 80</span>
+      </div>
+      <div class="pity-num"><strong id="pity5">80</strong><span>抽后必出</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pity5Bar" style="width:0%"></div></div>
     </div>
-  </div>
+
+    <div class="tile span-2 pity-tile purple">
+      <div class="pity-top">
+        <span>★★★★ 紫光保底</span>
+        <span>/ 10</span>
+      </div>
+      <div class="pity-num"><strong id="pity4">10</strong><span>抽后必出</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pity4Bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- 祈愿操作双卡片 -->
+    <button class="tile span-2 pressable wish-tile single" onclick="startWish(1)">
+      <span class="w-title">祈愿 1 次</span>
+      <span class="w-cost">🎟️ × 1</span>
+    </button>
+
+    <button class="tile span-2 pressable wish-tile ten" onclick="startWish(10)">
+      <span class="w-title">祈愿 10 次</span>
+      <span class="w-cost">🎟️ × 10 · 必出紫+</span>
+    </button>
+
+    <!-- 4个正方形功能磁贴 -->
+    <button class="nav-tile pressable" onclick="openModal('albumModal')">
+      <div class="nav-badge album">📖</div>
+      <div class="nav-title">图鉴</div>
+      <div class="nav-sub" id="ownedBadge">0/0</div>
+    </button>
+
+    <button class="nav-tile pressable" onclick="openModal('historyModal')">
+      <div class="nav-badge history">🕒</div>
+      <div class="nav-title">历史</div>
+      <div class="nav-sub" id="totalPullsBadge">0 抽</div>
+    </button>
+
+    <button class="nav-tile pressable" onclick="openModal('manageModal')">
+      <div class="nav-badge manage">✨</div>
+      <div class="nav-title">加新卡</div>
+      <div class="nav-sub">自定义池</div>
+    </button>
+
+    <button class="nav-tile pressable" onclick="claimFree()">
+      <div class="nav-badge free">🎁</div>
+      <div class="nav-title">领原石</div>
+      <div class="nav-sub">+1600</div>
+    </button>
+  </main>
 
   <!-- 流星动画层 -->
   <div class="wish-anim" id="wishAnim" onclick="skipAnim()">
-    <button class="skip-btn" onclick="skipAnim()">跳过 ›</button>
+    <button class="skip-btn" onclick="event.stopPropagation(); skipAnim()">跳过 ›</button>
     <div id="cometBox"></div>
   </div>
 
   <!-- 结算层 -->
   <div class="result-screen" id="resultScreen">
+    <div class="result-heading" id="resultHeading">祈愿结果</div>
     <div id="resultContent" style="width:100%;display:flex;justify-content:center;"></div>
-    <button class="btn-wish" style="margin-top:22px;padding:10px 44px;" onclick="closeResult()">开心收下</button>
+    <button class="confirm-btn" onclick="closeResult()">开心收下</button>
   </div>
 
   <!-- 图鉴弹窗 -->
   <div class="modal" id="albumModal">
-    <div class="modal-header">
-      <h2>搞怪图鉴 (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
-      <button class="modal-close" onclick="closeModal('albumModal')">关闭</button>
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>搞怪图鉴 (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
+        <button class="modal-close" onclick="closeModal('albumModal')">完成</button>
+      </div>
+      <div class="modal-body"><div class="grid" id="albumGrid"></div></div>
     </div>
-    <div class="modal-body"><div class="grid" id="albumGrid"></div></div>
   </div>
 
   <!-- 历史记录弹窗 -->
   <div class="modal" id="historyModal">
-    <div class="modal-header">
-      <h2>抽卡历史 (共 <span id="totalPulls">0</span> 抽)</h2>
-      <button class="modal-close" onclick="closeModal('historyModal')">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div style="margin-bottom:10px;text-align:right;">
-        <button class="btn-nav" style="color:#ff8f8f;border-color:#ff8f8f;" onclick="resetSave()">清空全部存档</button>
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>抽卡历史 (<span id="totalPulls">0</span> 抽)</h2>
+        <button class="modal-close" onclick="closeModal('historyModal')">完成</button>
       </div>
-      <div id="historyList"></div>
+      <div class="modal-body">
+        <div style="margin-bottom:10px;text-align:right;">
+          <button class="btn-danger" onclick="resetSave()">清空全部存档</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
     </div>
   </div>
 
   <!-- 卡池管理弹窗 -->
   <div class="modal" id="manageModal">
-    <div class="modal-header">
-      <h2>自定义恶搞卡池</h2>
-      <button class="modal-close" onclick="closeModal('manageModal')">关闭</button>
-    </div>
-    <div class="modal-body">
-      <div style="background:var(--panel);padding:12px;border-radius:12px;margin-bottom:14px;">
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <input id="cName" placeholder="角色名（如：抽象剑神）" />
-          <select id="cStar" style="width:85px;">
-            <option value="5">5★ 金</option>
-            <option value="4">4★ 紫</option>
-            <option value="3">3★ 蓝</option>
-          </select>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <input id="cIcon" placeholder="Emoji（如 🐸）或图片链接" />
-        </div>
-        <div style="display:flex;gap:8px;">
-          <input id="cQuote" placeholder="抽到时的恶搞台词（可选）" />
-          <button class="btn-nav" style="background:var(--gold);color:#241c00;padding:0 16px;white-space:nowrap;" onclick="addCard()">添加</button>
-        </div>
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>自定义恶搞卡池</h2>
+        <button class="modal-close" onclick="closeModal('manageModal')">完成</button>
       </div>
-      <div id="manageList"></div>
+      <div class="modal-body">
+        <div class="form-card">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="cName" placeholder="角色名（如：抽象剑神）" />
+            <select id="cStar" style="width:92px;">
+              <option value="5">5★ 金</option>
+              <option value="4">4★ 紫</option>
+              <option value="3">3★ 蓝</option>
+            </select>
+          </div>
+          <div style="margin-bottom:8px;">
+            <input id="cIcon" placeholder="Emoji（如 🐸）或图片链接" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="cQuote" placeholder="抽到时的恶搞台词（可选）" />
+            <button class="modal-close" style="white-space:nowrap;border-radius:12px;" onclick="addCard()">添加</button>
+          </div>
+        </div>
+        <div id="manageList"></div>
+      </div>
     </div>
   </div>
 
@@ -583,6 +895,12 @@
       renderUI();
     }
 
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+      ));
+    }
+
     function addGems(n) { state.gems += n; save(); }
     function addFates(n) { state.fates += n; save(); }
     function claimFree() {
@@ -623,9 +941,9 @@
 
     function renderIcon(icon) {
       if (icon && (icon.startsWith('http://') || icon.startsWith('https://'))) {
-        return `<img src="${icon}" alt="card" />`;
+        return `<img src="${esc(icon)}" alt="card" />`;
       }
-      return icon || '🤡';
+      return esc(icon || '🤡');
     }
 
     function startWish(count) {
@@ -658,8 +976,7 @@
       pendingResults = results;
       pendingBest = best;
 
-      // 播放流星动画
-      const color = best === 5 ? '#ffce4b' : best === 4 ? '#b86cff' : '#52a5ff';
+      const color = best === 5 ? '#f59e0b' : best === 4 ? '#8b5cf6' : '#3b82f6';
       const box = document.getElementById('cometBox');
       box.innerHTML = `<div class="comet" style="background:linear-gradient(to bottom,transparent,${color},#fff);box-shadow:0 0 36px ${color};"></div><div class="flash"></div>`;
       document.getElementById('wishAnim').classList.add('show');
@@ -670,7 +987,7 @@
       }
 
       clearTimeout(animTimer);
-      animTimer = setTimeout(showResult, 1350);
+      animTimer = setTimeout(showResult, 1300);
     }
 
     function skipAnim() {
@@ -681,23 +998,25 @@
     function showResult() {
       document.getElementById('wishAnim').classList.remove('show');
       const box = document.getElementById('resultContent');
+      const heading = document.getElementById('resultHeading');
+      heading.textContent = pendingBest === 5 ? '✨ 出金啦！' : pendingBest === 4 ? '💜 四星保底闪光' : '祈愿结果';
 
       if (pendingResults.length === 1) {
         const c = pendingResults[0];
         box.innerHTML = `
-          <div class="single-reveal">
-            <div class="icon" style="border-color:${c.stars === 5 ? 'var(--gold)' : c.stars === 4 ? 'var(--purple)' : 'var(--blue)'}">${renderIcon(c.icon)}</div>
-            <div style="color:var(--gold);font-size:1.2rem;">${'★'.repeat(c.stars)}</div>
-            <h2>${c.name}</h2>
-            <div class="quote">${c.quote || '恭喜抽中！'}</div>
+          <div class="single-reveal s${c.stars}">
+            <div class="icon">${renderIcon(c.icon)}</div>
+            <div class="star-tag s${c.stars}">${'★'.repeat(c.stars)}</div>
+            <h2>${esc(c.name)}</h2>
+            <div class="quote">${esc(c.quote || '恭喜抽中！')}</div>
           </div>
         `;
       } else {
         box.innerHTML = `<div class="result-strips">` + pendingResults.map((c, i) => `
-          <div class="strip s${c.stars}" style="animation-delay:${i * 0.05}s">
+          <div class="strip s${c.stars}" style="animation-delay:${i * 0.045}s">
             <div class="stars">${'★'.repeat(c.stars)}</div>
             <div class="icon">${renderIcon(c.icon)}</div>
-            <div class="sname">${c.name}</div>
+            <div class="sname">${esc(c.name)}</div>
           </div>
         `).join('') + `</div>`;
       }
@@ -742,44 +1061,50 @@
       document.getElementById('fatesText').textContent = state.fates;
       document.getElementById('pity5').textContent = Math.max(0, 80 - state.pity5);
       document.getElementById('pity4').textContent = Math.max(0, 10 - state.pity4);
+      document.getElementById('pity5Bar').style.width = Math.min(100, (state.pity5 / 80) * 100) + '%';
+      document.getElementById('pity4Bar').style.width = Math.min(100, (state.pity4 / 10) * 100) + '%';
+
+      const ownedNum = state.pool.filter(c => state.owned[c.id] > 0).length;
       document.getElementById('totalPulls').textContent = state.totalPulls;
+      document.getElementById('totalPullsBadge').textContent = state.totalPulls + ' 抽';
       document.getElementById('totalCount').textContent = state.pool.length;
-      document.getElementById('ownedCount').textContent = state.pool.filter(c => state.owned[c.id] > 0).length;
+      document.getElementById('ownedCount').textContent = ownedNum;
+      document.getElementById('ownedBadge').textContent = ownedNum + '/' + state.pool.length;
 
       document.getElementById('albumGrid').innerHTML = state.pool.map(c => {
         const cnt = state.owned[c.id] || 0;
         return `
-          <div class="album-item ${cnt === 0 ? 'locked' : ''}">
-            <div style="font-size:0.65rem;color:var(--gold);">${'★'.repeat(c.stars)}</div>
+          <div class="album-item s${c.stars} ${cnt === 0 ? 'locked' : ''}">
+            <div class="star-tag s${c.stars}" style="margin:0 0 4px;">${'★'.repeat(c.stars)}</div>
             <div class="avatar">${renderIcon(c.icon)}</div>
-            <div style="font-size:0.74rem;font-weight:700;">${c.name}</div>
-            <div style="font-size:0.66rem;color:var(--sub);">${cnt > 0 ? '×' + cnt : '未拥有'}</div>
+            <div style="font-size:0.74rem;font-weight:700;color:var(--text);">${esc(c.name)}</div>
+            <div style="font-size:0.65rem;color:var(--sub);margin-top:2px;">${cnt > 0 ? '拥有 ×' + cnt : '未解锁'}</div>
           </div>
         `;
       }).join('');
 
       document.getElementById('historyList').innerHTML = state.history.length === 0
-        ? '<div style="text-align:center;color:var(--sub);padding:20px;">还没有抽卡记录</div>'
+        ? '<div style="text-align:center;color:var(--sub);padding:24px;font-size:0.85rem;">还没有抽卡记录</div>'
         : state.history.map(h => `
-          <div class="list-row" style="border-left:4px solid ${h.stars===5?'var(--gold)':h.stars===4?'var(--purple)':'var(--blue)'}">
-            <span>${'★'.repeat(h.stars)} ${h.name}</span>
-            <span style="color:var(--sub);font-size:0.75rem;">${h.time}</span>
+          <div class="list-row">
+            <span><span class="star-tag s${h.stars}">${h.stars}★</span>${esc(h.name)}</span>
+            <span style="color:var(--sub);font-size:0.72rem;font-variant-numeric:tabular-nums;">${esc(h.time)}</span>
           </div>
         `).join('');
 
       document.getElementById('manageList').innerHTML = state.pool.map(c => `
         <div class="list-row">
-          <span>${'★'.repeat(c.stars)} ${c.name}</span>
-          <button class="btn-nav" style="color:#ff8f8f;" onclick="delCard('${c.id}')">删除</button>
+          <span><span class="star-tag s${c.stars}">${c.stars}★</span>${esc(c.name)}</span>
+          <button class="btn-ghost" style="color:#be123c;" onclick="delCard('${esc(c.id)}')">删除</button>
         </div>
       `).join('');
     }
 
     renderUI();
-    if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
   </script>
 </body>
 </html>
