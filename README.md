@@ -3,654 +3,779 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>星穹祈愿 · 二次元抽卡</title>
-  <!-- PWA 独立全屏设置 -->
+  <title>Silly 星穹祈愿</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="星穹祈愿" />
-  <meta name="theme-color" content="#0f1221" />
+  <meta name="apple-mobile-web-app-title" content="Silly祈愿" />
+  <meta name="theme-color" content="#1f2336" />
+  <!-- 独立 manifest 引用，确保全屏运行 -->
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg-dark: #0f1221;
-      --bg-card: #1a1f36;
-      --text-main: #f3f5fc;
-      --text-sub: #9aa4c4;
-      --ssr-color: #ffca4b;
-      --ssr-glow: rgba(255, 202, 75, 0.75);
-      --sr-color: #b46cff;
-      --sr-glow: rgba(180, 108, 255, 0.7);
-      --r-color: #5ea3ff;
-      --r-glow: rgba(94, 163, 255, 0.45);
-      --accent: #6c7bff;
+      --bg: #1e2336;
+      --panel: #2b314a;
+      --gold: #ffce4b;
+      --gold-glow: #ffaa00;
+      --purple: #b86cff;
+      --blue: #52a5ff;
+      --text: #fff8eb;
+      --sub: #b4bcd6;
+      --btn-cream: #ece5d8;
+      --btn-text: #4a453c;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0;
-      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-      background: radial-gradient(circle at 20% 0%, #1e2447 0%, #0f1221 55%, #090b14 100%);
-      color: var(--text-main);
+      padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+      font-family: "Comic Sans MS", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: radial-gradient(circle at top, #313a5c 0%, #1c2033 65%, #131624 100%);
+      color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* 顶部栏 */
-    header {
+    /* 顶部原石/纠缠之缘栏 */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 4px;
+      padding: 12px 4px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, #fff, #c9d4ff, #ffdf8a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .app-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(255, 206, 75, 0.35);
       letter-spacing: 0.5px;
     }
-    .pity-bar {
+    .currency-group {
       display: flex;
       gap: 8px;
-      font-size: 0.75rem;
     }
-    .pity-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 5px 10px;
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
       border-radius: 999px;
-      backdrop-filter: blur(8px);
+      font-size: 0.85rem;
+      font-weight: 700;
     }
-    .pity-pill strong { color: var(--ssr-color); }
-    .pity-pill.sr strong { color: var(--sr-color); }
+    .pill button {
+      background: var(--gold);
+      color: #2b2100;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      line-height: 18px;
+      padding: 0;
+      cursor: pointer;
+    }
 
-    /* 主卡池横幅 */
-    .banner {
+    /* 恶搞海报 Banner */
+    .banner-card {
       position: relative;
-      border-radius: 20px;
-      padding: 24px 20px;
-      background: linear-gradient(135deg, rgba(66, 78, 175, 0.45), rgba(180, 108, 255, 0.25), rgba(255, 202, 75, 0.18));
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      flex: 1;
+      min-height: 280px;
+      max-height: 410px;
+      margin: 6px 0 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2d3866 0%, #4b316e 55%, #232a47 100%);
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
       overflow: hidden;
-      margin-bottom: 18px;
     }
-    .banner::after {
-      content: "✦";
+    .banner-bg-emoji {
       position: absolute;
-      right: 16px;
-      top: -8px;
-      font-size: 5rem;
-      color: rgba(255, 224, 130, 0.18);
+      right: -10px;
+      bottom: 10px;
+      font-size: 9rem;
+      opacity: 0.2;
+      transform: rotate(-12deg);
       pointer-events: none;
     }
-    .banner-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 9px;
+    .banner-badge {
+      align-self: flex-start;
+      background: #e05a47;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 10px;
       border-radius: 6px;
-      background: linear-gradient(90deg, #ff9f43, #ffca4b);
-      color: #1c1608;
-      margin-bottom: 8px;
+      border: 1.5px solid #fff;
+      transform: rotate(-2deg);
     }
-    .banner h2 { margin: 0 0 6px; font-size: 1.35rem; }
-    .banner p { margin: 0; font-size: 0.82rem; color: var(--text-sub); line-height: 1.5; }
+    .banner-hero {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin: auto 0;
+    }
+    .banner-hero .face {
+      font-size: 5rem;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    .banner-hero h1 {
+      margin: 6px 0 4px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 2px 2px 0 #1f1b38;
+    }
+    .banner-hero p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #ffe4a1;
+      font-weight: 700;
+    }
+    .pity-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      background: rgba(0,0,0,0.4);
+      padding: 6px 12px;
+      border-radius: 10px;
+      color: var(--sub);
+    }
+    .pity-row strong { color: var(--gold); }
 
-    /* 抽卡按钮 */
-    .actions {
+    /* 底部按钮栏（Silly Wisher 经典米色按钮） */
+    .bottom-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+    .wish-btns {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
     }
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 15px 12px;
-      font-size: 0.98rem;
-      font-weight: 700;
+    .btn-wish {
+      background: var(--btn-cream);
+      color: var(--btn-text);
+      border: 2.5px solid #c9bea7;
+      border-radius: 999px;
+      padding: 12px 10px;
+      font-size: 0.96rem;
+      font-weight: 900;
       cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 #9e9481;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      transition: transform 0.1s;
     }
-    .btn:active { transform: scale(0.95); }
-    .btn span.sub { font-size: 0.72rem; font-weight: 500; opacity: 0.85; }
-    .btn-single {
-      background: linear-gradient(135deg, #2d3866, #1f274a);
+    .btn-wish:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #9e9481;
+    }
+    .btn-wish .cost {
+      font-size: 0.74rem;
+      color: #a8546d;
+      margin-top: 2px;
+    }
+    .nav-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.1);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-    .btn-ten {
-      background: linear-gradient(135deg, #ffca4b, #ff9a3d);
-      color: #261802;
-      box-shadow: 0 6px 20px rgba(255, 180, 60, 0.35);
-    }
-
-    /* 导航标签 */
-    .tabs {
-      display: flex;
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-    }
-    .tab {
-      flex: 1;
-      text-align: center;
-      padding: 9px 0;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-sub);
-      border-radius: 9px;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
-    }
-    .tab.active {
-      background: var(--bg-card);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
-    .panel { display: none; padding-bottom: 40px; }
-    .panel.active { display: block; }
-
-    /* 卡牌网格 */
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-      gap: 10px;
+    /* 通用弹窗面板（图鉴 / 历史 / 卡池 / 白嫖原石） */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 19, 32, 0.96);
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
     }
-    .mini-card {
-      background: var(--bg-card);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-    }
-    .mini-card.locked { opacity: 0.38; filter: grayscale(1); }
-    .mini-card .rarity-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      font-size: 0.6rem;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    .rarity-SSR { background: var(--ssr-color); color: #241900; }
-    .rarity-SR { background: var(--sr-color); color: #fff; }
-    .rarity-R { background: var(--r-color); color: #fff; }
-    .mini-card .avatar {
-      width: 56px;
-      height: 56px;
-      margin: 12px auto 6px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      background: rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-    }
-    .mini-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .mini-card .name { font-size: 0.78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-card .count { font-size: 0.68rem; color: var(--text-sub); margin-top: 2px; }
-
-    /* 历史记录 */
-    .history-list { display: flex; flex-direction: column; gap: 8px; }
-    .history-item {
+    .modal.show { display: flex; }
+    .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      border-left: 3px solid var(--r-color);
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 12px;
     }
-    .history-item.SSR { border-left-color: var(--ssr-color); background: rgba(255, 202, 75, 0.08); }
-    .history-item.SR { border-left-color: var(--sr-color); background: rgba(180, 108, 255, 0.07); }
-    .history-time { font-size: 0.72rem; color: var(--text-sub); }
-
-    /* 卡池编辑表单 */
-    .form-box {
-      background: var(--bg-card);
-      border-radius: 14px;
-      padding: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 14px;
-    }
-    .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
-    input, select {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #fff;
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      outline: none;
-    }
-    .btn-small {
-      background: var(--accent);
+    .modal-header h2 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    .modal-close {
+      background: #e05a47;
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-danger {
-      background: rgba(255, 82, 82, 0.2);
-      color: #ff8a8a;
-      border: 1px solid rgba(255, 82, 82, 0.35);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-weight: 800;
       cursor: pointer;
     }
+    .modal-body { flex: 1; overflow-y: auto; }
 
-    /* 抽卡动画弹窗 */
-    .overlay {
+    /* 流星全屏动画 */
+    .wish-anim {
       position: fixed;
       inset: 0;
-      background: rgba(7, 9, 18, 0.94);
-      backdrop-filter: blur(12px);
-      z-index: 999;
+      background: #070914;
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .wish-anim.show { display: flex; }
+    .skip-btn {
+      position: absolute;
+      top: calc(env(safe-area-inset-top) + 16px);
+      right: 18px;
+      color: #fff;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .comet {
+      position: absolute;
+      top: -20%;
+      right: -20%;
+      width: 14px;
+      height: 260px;
+      border-radius: 999px;
+      transform: rotate(48deg);
+      animation: shoot 1.3s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+    }
+    .comet::after {
+      content: "✦";
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.8rem;
+      color: #fff;
+    }
+    @keyframes shoot {
+      0% { top: -25%; right: -15%; opacity: 1; transform: rotate(48deg) scale(0.7); }
+      75% { top: 48%; right: 48%; opacity: 1; transform: rotate(48deg) scale(1.2); }
+      100% { top: 60%; right: 60%; opacity: 0; transform: rotate(48deg) scale(2.5); }
+    }
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      animation: flashBang 0.45s ease-out 0.95s forwards;
+    }
+    @keyframes flashBang {
+      0% { opacity: 0; }
+      35% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* 十连竖条结算界面（Silly Wisher 灵魂复刻） */
+    .result-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #2e3859 0%, #101424 100%);
+      z-index: 950;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      transition: opacity 0.25s ease;
+      padding: 18px 12px;
     }
-    .overlay.show { display: flex; opacity: 1; }
-    .meteor {
-      position: fixed;
-      top: -100px;
-      left: 50%;
-      width: 4px;
-      height: 160px;
-      border-radius: 99px;
-      transform: translateX(-50%) rotate(25deg);
-      animation: fall 0.65s ease-in forwards;
-      pointer-events: none;
-    }
-    @keyframes fall {
-      0% { transform: translate(-50%, -100px) rotate(25deg); opacity: 1; }
-      100% { transform: translate(-220px, 110vh) rotate(25deg); opacity: 0; }
-    }
-    .result-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
-      gap: 10px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 70vh;
-      overflow-y: auto;
-      padding: 10px;
-    }
-    .result-grid.single {
-      grid-template-columns: 160px;
+    .result-screen.show { display: flex; }
+    .result-strips {
+      display: flex;
+      gap: 6px;
       justify-content: center;
+      align-items: stretch;
+      width: 100%;
+      max-width: 720px;
+      height: 56vh;
+      max-height: 360px;
+      overflow-x: auto;
+      padding: 10px 4px;
     }
-    .pull-card {
-      background: var(--bg-card);
-      border-radius: 14px;
-      padding: 12px 8px;
+    .strip {
+      flex: 1;
+      min-width: 58px;
+      max-width: 110px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.65));
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
       text-align: center;
-      border: 2px solid transparent;
-      transform: scale(0.3) rotateY(180deg);
+      transform: translateY(40px) scale(0.8);
       opacity: 0;
-      animation: flipIn 0.45s cubic-bezier(0.2, 0.85, 0.35, 1.2) forwards;
+      animation: popUp 0.35s ease-out forwards;
     }
-    @keyframes flipIn {
-      to { transform: scale(1) rotateY(0deg); opacity: 1; }
+    @keyframes popUp {
+      to { transform: translateY(0) scale(1); opacity: 1; }
     }
-    .pull-card.SSR {
-      border-color: var(--ssr-color);
-      box-shadow: 0 0 22px var(--ssr-glow);
-      background: linear-gradient(160deg, #33270d, #1b1824);
+    .strip.s5 { border-color: var(--gold); box-shadow: 0 0 18px var(--gold-glow); background: linear-gradient(180deg, #5e440a, #1d1507); }
+    .strip.s4 { border-color: var(--purple); box-shadow: 0 0 14px rgba(184, 108, 255, 0.7); background: linear-gradient(180deg, #3c1f5e, #161124); }
+    .strip.s3 { border-color: var(--blue); }
+    .strip .icon {
+      font-size: 2.2rem;
+      margin: auto 0;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
     }
-    .pull-card.SR {
-      border-color: var(--sr-color);
-      box-shadow: 0 0 18px var(--sr-glow);
-      background: linear-gradient(160deg, #27173d, #17182b);
+    .strip .icon img { width: 100%; height: 100%; object-fit: cover; }
+    .strip .sname { font-size: 0.7rem; font-weight: 800; line-height: 1.2; word-break: break-all; }
+    .strip .stars { font-size: 0.65rem; color: var(--gold); letter-spacing: -1px; }
+
+    /* 单抽大图卡片 */
+    .single-reveal {
+      text-align: center;
+      padding: 24px;
     }
-    .pull-card.R {
-      border-color: rgba(94, 163, 255, 0.5);
-    }
-    .pull-card .avatar {
-      width: 58px;
-      height: 58px;
-      margin: 6px auto;
+    .single-reveal .icon {
+      font-size: 6rem;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 14px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.9rem;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255,255,255,0.08);
       overflow: hidden;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 32px rgba(255, 206, 75, 0.5);
     }
-    .pull-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .close-btn {
-      margin-top: 18px;
-      padding: 11px 36px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.1);
+    .single-reveal .icon img { width: 100%; height: 100%; object-fit: cover; }
+    .single-reveal h2 { margin: 4px 0; font-size: 1.6rem; }
+    .single-reveal .quote { color: #ffe4a1; font-size: 0.9rem; margin-top: 8px; font-style: italic; }
+
+    /* 图鉴与列表 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+    }
+    .album-item {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1.5px solid rgba(255,255,255,0.1);
+    }
+    .album-item.locked { opacity: 0.35; filter: grayscale(1); }
+    .album-item .avatar { font-size: 2rem; height: 48px; width: 48px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; }
+    .album-item .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #141826;
       color: #fff;
-      font-weight: 700;
-      cursor: pointer;
+      font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="title">✦ 星穹祈愿</div>
-    <div class="pity-bar">
-      <div class="pity-pill">SSR保底 <strong id="pitySSR">80</strong></div>
-      <div class="pity-pill sr">SR保底 <strong id="pitySR">10</strong></div>
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="app-title">🤪 Silly 星穹祈愿</div>
+    <div class="currency-group">
+      <div class="pill">💎 <span id="gemsText">1600</span> <button onclick="addGems(1600)">+</button></div>
+      <div class="pill">🎟️ <span id="fatesText">20</span> <button onclick="addFates(10)">+</button></div>
     </div>
-  </header>
-
-  <section class="banner">
-    <div class="banner-tag">限定常驻池</div>
-    <h2>星海幻想 · 角色祈愿</h2>
-    <p>基础概率：SSR 1.5% / SR 12% / R 86.5%<br>65抽起概率递增，80抽必出SSR，10抽必出SR以上。</p>
-  </section>
-
-  <section class="actions">
-    <button class="btn btn-single" onclick="doPull(1)">
-      单次祈愿
-      <span class="sub">✦ × 1</span>
-    </button>
-    <button class="btn btn-ten" onclick="doPull(10)">
-      十连祈愿
-      <span class="sub">✦ × 10（必出SR+）</span>
-    </button>
-  </section>
-
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('album', this)">图鉴 (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</div>
-    <div class="tab" onclick="switchTab('history', this)">抽卡记录 (<span id="totalPulls">0</span>)</div>
-    <div class="tab" onclick="switchTab('manage', this)">卡池管理</div>
   </div>
 
-  <!-- 图鉴 -->
-  <div id="album" class="panel active">
-    <div class="card-grid" id="albumGrid"></div>
-  </div>
-
-  <!-- 历史记录 -->
-  <div id="history" class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <span style="font-size:0.8rem;color:var(--text-sub);">仅保留最近 100 条抽卡记录</span>
-      <button class="btn-danger" onclick="resetAll()">清空存档</button>
+  <!-- 主卡池海报 -->
+  <div class="banner-card">
+    <div class="banner-bg-emoji">🤣</div>
+    <div class="banner-badge">UP! 灵魂画风限定池</div>
+    <div class="banner-hero">
+      <div class="face">🤡</div>
+      <h1>非酋退散 · 祈愿池</h1>
+      <p>80抽大保底必出金，10抽必出紫！</p>
     </div>
-    <div class="history-list" id="historyList"></div>
+    <div class="pity-row">
+      <span>距离五星金光：<strong id="pity5">80</strong> 抽</span>
+      <span>四星保底：<strong id="pity4">10</strong> 抽</span>
+    </div>
   </div>
 
-  <!-- 卡池管理 -->
-  <div id="manage" class="panel">
-    <div class="form-box">
-      <div style="font-size:0.88rem;font-weight:700;margin-bottom:8px;">添加新卡牌到卡池</div>
-      <div class="form-row">
-        <input id="newCardName" placeholder="角色名字（如：星月魔女）" />
-        <select id="newCardRarity" style="width:90px;">
-          <option value="SSR">SSR</option>
-          <option value="SR">SR</option>
-          <option value="R">R</option>
-        </select>
+  <!-- 底部操作 -->
+  <div class="bottom-controls">
+    <div class="wish-btns">
+      <button class="btn-wish" onclick="startWish(1)">
+        <span>祈愿 1 次</span>
+        <span class="cost">🎟️ × 1</span>
+      </button>
+      <button class="btn-wish" onclick="startWish(10)">
+        <span>祈愿 10 次</span>
+        <span class="cost">🎟️ × 10</span>
+      </button>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-nav" onclick="openModal('albumModal')">图鉴</button>
+      <button class="btn-nav" onclick="openModal('historyModal')">历史</button>
+      <button class="btn-nav" onclick="openModal('manageModal')">加新卡</button>
+      <button class="btn-nav" onclick="claimFree()">领原石</button>
+    </div>
+  </div>
+
+  <!-- 流星动画层 -->
+  <div class="wish-anim" id="wishAnim" onclick="skipAnim()">
+    <button class="skip-btn" onclick="skipAnim()">跳过 ›</button>
+    <div id="cometBox"></div>
+  </div>
+
+  <!-- 结算层 -->
+  <div class="result-screen" id="resultScreen">
+    <div id="resultContent" style="width:100%;display:flex;justify-content:center;"></div>
+    <button class="btn-wish" style="margin-top:22px;padding:10px 44px;" onclick="closeResult()">开心收下</button>
+  </div>
+
+  <!-- 图鉴弹窗 -->
+  <div class="modal" id="albumModal">
+    <div class="modal-header">
+      <h2>搞怪图鉴 (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
+      <button class="modal-close" onclick="closeModal('albumModal')">关闭</button>
+    </div>
+    <div class="modal-body"><div class="grid" id="albumGrid"></div></div>
+  </div>
+
+  <!-- 历史记录弹窗 -->
+  <div class="modal" id="historyModal">
+    <div class="modal-header">
+      <h2>抽卡历史 (共 <span id="totalPulls">0</span> 抽)</h2>
+      <button class="modal-close" onclick="closeModal('historyModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:10px;text-align:right;">
+        <button class="btn-nav" style="color:#ff8f8f;border-color:#ff8f8f;" onclick="resetSave()">清空全部存档</button>
       </div>
-      <div class="form-row">
-        <input id="newCardImg" placeholder="可选：图片链接URL 或 单个Emoji（如 🦊）" />
-        <button class="btn-small" onclick="addCard()">添加</button>
-      </div>
+      <div id="historyList"></div>
     </div>
-    <div id="manageList" class="history-list"></div>
   </div>
 
-  <!-- 抽卡动画层 -->
-  <div class="overlay" id="overlay">
-    <div id="meteorContainer"></div>
-    <div class="result-grid" id="resultGrid"></div>
-    <button class="close-btn" onclick="closeOverlay()">收下卡牌</button>
+  <!-- 卡池管理弹窗 -->
+  <div class="modal" id="manageModal">
+    <div class="modal-header">
+      <h2>自定义恶搞卡池</h2>
+      <button class="modal-close" onclick="closeModal('manageModal')">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--panel);padding:12px;border-radius:12px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="cName" placeholder="角色名（如：抽象剑神）" />
+          <select id="cStar" style="width:85px;">
+            <option value="5">5★ 金</option>
+            <option value="4">4★ 紫</option>
+            <option value="3">3★ 蓝</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input id="cIcon" placeholder="Emoji（如 🐸）或图片链接" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="cQuote" placeholder="抽到时的恶搞台词（可选）" />
+          <button class="btn-nav" style="background:var(--gold);color:#241c00;padding:0 16px;white-space:nowrap;" onclick="addCard()">添加</button>
+        </div>
+      </div>
+      <div id="manageList"></div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'anime_gacha_pwa_v1';
-
+    const KEY = 'silly_wisher_pwa_v1';
     const DEFAULT_POOL = [
-      { id: 'c1', name: '苍穹歌姬·莉雅', rarity: 'SSR', icon: '👑' },
-      { id: 'c2', name: '绯红剑姬·零', rarity: 'SSR', icon: '⚔️' },
-      { id: 'c3', name: '星夜魔女·露娜', rarity: 'SSR', icon: '🌙' },
-      { id: 'c4', name: '狐火巫女·铃', rarity: 'SR', icon: '🦊' },
-      { id: 'c5', name: '机甲少女·艾薇', rarity: 'SR', icon: '🤖' },
-      { id: 'c6', name: '森之精灵·菲尔', rarity: 'SR', icon: '🍃' },
-      { id: 'c7', name: '暗影刺客·夜', rarity: 'SR', icon: '🗡️' },
-      { id: 'c8', name: '学园魔法师', rarity: 'R', icon: '📘' },
-      { id: 'c9', name: '见习弓箭手', rarity: 'R', icon: '🏹' },
-      { id: 'c10', name: '元气甜点师', rarity: 'R', icon: '🍰' },
-      { id: 'c11', name: '流浪音乐家', rarity: 'R', icon: '🎸' },
-      { id: 'c12', name: '星尘小史莱姆', rarity: 'R', icon: '💧' }
+      { id: 's1', name: '秃头旅行者', stars: 5, icon: '🧑‍🦲', quote: '为了变强，我失去了头发。' },
+      { id: 's2', name: '草神·纳西妲(大头)', stars: 5, icon: '🥦', quote: '大家都说我像一颗西蓝花。' },
+      { id: 's3', name: '钟离·没钱帝君', stars: 5, icon: '💸', quote: '这顿饭…记在往生堂账上。' },
+      { id: 's4', name: '雷电将军(煮饭版)', stars: 5, icon: '🍳', quote: '我只会劈闪电，不会开火。' },
+      { id: 's5', name: '派蒙(应急食品)', stars: 4, icon: '🍔', quote: '再喊我应急食品就生气了！' },
+      { id: 's6', name: '班尼特·真倒霉', stars: 4, icon: '🤕', quote: '刚出门又被石头砸到了。' },
+      { id: 's7', name: '芭芭拉(破音版)', stars: 4, icon: '🎤', quote: '闪耀吧——咳咳咳！' },
+      { id: 's8', name: '七七·忘吃药', stars: 4, icon: '🧟', quote: '那个…我是谁来着？' },
+      { id: 's9', name: '生锈的大葱', stars: 3, icon: '🧅', quote: '物理伤害 +1，味道 +99。' },
+      { id: 's10', name: '无敌平底锅', stars: 3, icon: '🍳', quote: '居家旅行必备神器。' },
+      { id: 's11', name: '史莱姆凝液', stars: 3, icon: '💧', quote: '黏糊糊的，不好吃。' },
+      { id: 's12', name: '神秘蓝砖头', stars: 3, icon: '🧱', quote: '又是一发蓝天白云！' }
     ];
 
-    let state = loadState();
+    let state = load();
+    let animTimer = null;
+    let pendingResults = [];
+    let pendingBest = 3;
 
-    function loadState() {
+    function load() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const s = localStorage.getItem(KEY);
+        if (s) return JSON.parse(s);
       } catch (e) {}
       return {
+        gems: 1600,
+        fates: 20,
+        pity5: 0,
+        pity4: 0,
+        totalPulls: 0,
         pool: DEFAULT_POOL,
         owned: {},
-        history: [],
-        pitySSR: 0,
-        pitySR: 0,
-        totalPulls: 0
+        history: []
       };
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderUI();
     }
 
-    function rollRarity() {
-      state.pitySSR++;
-      state.pitySR++;
+    function addGems(n) { state.gems += n; save(); }
+    function addFates(n) { state.fates += n; save(); }
+    function claimFree() {
+      state.fates += 10;
+      state.gems += 1600;
+      save();
+      alert('🎉 领取成功！白嫖 1600 原石 + 10 颗粉球！');
+    }
+
+    function rollStar() {
+      state.pity5++;
+      state.pity4++;
       state.totalPulls++;
 
-      // SSR 软保底与硬保底
-      let ssrRate = 0.015;
-      if (state.pitySSR >= 65) ssrRate += (state.pitySSR - 64) * 0.06;
-      if (state.pitySSR >= 80) {
-        state.pitySSR = 0;
-        state.pitySR = 0;
-        return 'SSR';
+      let rate5 = 0.016;
+      if (state.pity5 >= 65) rate5 += (state.pity5 - 64) * 0.06;
+      if (state.pity5 >= 80) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
       }
-
       const r = Math.random();
-      if (r < ssrRate) {
-        state.pitySSR = 0;
-        state.pitySR = 0;
-        return 'SSR';
+      if (r < rate5) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
       }
-
-      // SR 10抽硬保底
-      if (state.pitySR >= 10 || r < ssrRate + 0.12) {
-        state.pitySR = 0;
-        return 'SR';
+      if (state.pity4 >= 10 || r < rate5 + 0.13) {
+        state.pity4 = 0;
+        return 4;
       }
-      return 'R';
+      return 3;
     }
 
-    function pickCard(rarity) {
-      let candidates = state.pool.filter(c => c.rarity === rarity);
-      if (candidates.length === 0) candidates = state.pool;
-      return candidates[Math.floor(Math.random() * candidates.length)];
+    function pickCard(stars) {
+      let arr = state.pool.filter(c => c.stars === stars);
+      if (!arr.length) arr = state.pool;
+      return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    function renderAvatar(icon) {
+    function renderIcon(icon) {
       if (icon && (icon.startsWith('http://') || icon.startsWith('https://'))) {
         return `<img src="${icon}" alt="card" />`;
       }
-      return icon || '✨';
+      return icon || '🤡';
     }
 
-    function doPull(count) {
-      if (state.pool.length === 0) {
-        alert('卡池是空的，请先在卡池管理里添加卡牌！');
-        return;
+    function startWish(count) {
+      if (state.fates < count) {
+        if (state.gems >= count * 160) {
+          state.gems -= count * 160;
+          state.fates += count;
+        } else {
+          alert('粉球和原石不够啦！点右下角「领原石」白嫖一波吧！');
+          return;
+        }
       }
+      state.fates -= count;
+
       const results = [];
-      let best = 'R';
+      let best = 3;
       const now = new Date().toLocaleTimeString('zh-CN', { hour12: false });
 
       for (let i = 0; i < count; i++) {
-        const rarity = rollRarity();
-        const card = pickCard(rarity);
+        const star = rollStar();
+        const card = pickCard(star);
         results.push(card);
         state.owned[card.id] = (state.owned[card.id] || 0) + 1;
-        state.history.unshift({ name: card.name, rarity: card.rarity, time: now });
-        if (card.rarity === 'SSR') best = 'SSR';
-        else if (card.rarity === 'SR' && best !== 'SSR') best = 'SR';
+        state.history.unshift({ name: card.name, stars: card.stars, time: now });
+        if (star > best) best = star;
       }
       state.history = state.history.slice(0, 100);
-      saveState();
-      renderAll();
-      showOverlay(results, best);
-    }
+      save();
 
-    function showOverlay(results, best) {
-      const overlay = document.getElementById('overlay');
-      const grid = document.getElementById('resultGrid');
-      const meteorBox = document.getElementById('meteorContainer');
+      pendingResults = results;
+      pendingBest = best;
 
-      // 震动反馈（安卓支持）
+      // 播放流星动画
+      const color = best === 5 ? '#ffce4b' : best === 4 ? '#b86cff' : '#52a5ff';
+      const box = document.getElementById('cometBox');
+      box.innerHTML = `<div class="comet" style="background:linear-gradient(to bottom,transparent,${color},#fff);box-shadow:0 0 36px ${color};"></div><div class="flash"></div>`;
+      document.getElementById('wishAnim').classList.add('show');
+
       if (navigator.vibrate) {
-        if (best === 'SSR') navigator.vibrate([80, 40, 160]);
-        else if (best === 'SR') navigator.vibrate(60);
+        if (best === 5) navigator.vibrate([80, 40, 150]);
+        else if (best === 4) navigator.vibrate(60);
       }
 
-      // 流星光效
-      meteorBox.innerHTML = '';
-      const color = best === 'SSR' ? '#ffca4b' : best === 'SR' ? '#b46cff' : '#5ea3ff';
-      const meteor = document.createElement('div');
-      meteor.className = 'meteor';
-      meteor.style.background = `linear-gradient(to bottom, transparent, ${color}, #fff)`;
-      meteor.style.boxShadow = `0 0 24px ${color}`;
-      meteorBox.appendChild(meteor);
-
-      grid.className = results.length === 1 ? 'result-grid single' : 'result-grid';
-      grid.innerHTML = results.map((c, idx) => `
-        <div class="pull-card ${c.rarity}" style="animation-delay:${idx * 0.08}s">
-          <span class="rarity-badge rarity-${c.rarity}">${c.rarity}</span>
-          <div class="avatar">${renderAvatar(c.icon)}</div>
-          <div class="name">${c.name}</div>
-        </div>
-      `).join('');
-
-      overlay.classList.add('show');
+      clearTimeout(animTimer);
+      animTimer = setTimeout(showResult, 1350);
     }
 
-    function closeOverlay() {
-      document.getElementById('overlay').classList.remove('show');
+    function skipAnim() {
+      clearTimeout(animTimer);
+      showResult();
     }
 
-    function switchTab(id, el) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById(id).classList.add('active');
+    function showResult() {
+      document.getElementById('wishAnim').classList.remove('show');
+      const box = document.getElementById('resultContent');
+
+      if (pendingResults.length === 1) {
+        const c = pendingResults[0];
+        box.innerHTML = `
+          <div class="single-reveal">
+            <div class="icon" style="border-color:${c.stars === 5 ? 'var(--gold)' : c.stars === 4 ? 'var(--purple)' : 'var(--blue)'}">${renderIcon(c.icon)}</div>
+            <div style="color:var(--gold);font-size:1.2rem;">${'★'.repeat(c.stars)}</div>
+            <h2>${c.name}</h2>
+            <div class="quote">${c.quote || '恭喜抽中！'}</div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<div class="result-strips">` + pendingResults.map((c, i) => `
+          <div class="strip s${c.stars}" style="animation-delay:${i * 0.05}s">
+            <div class="stars">${'★'.repeat(c.stars)}</div>
+            <div class="icon">${renderIcon(c.icon)}</div>
+            <div class="sname">${c.name}</div>
+          </div>
+        `).join('') + `</div>`;
+      }
+      document.getElementById('resultScreen').classList.add('show');
     }
+
+    function closeResult() {
+      document.getElementById('resultScreen').classList.remove('show');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
     function addCard() {
-      const name = document.getElementById('newCardName').value.trim();
-      const rarity = document.getElementById('newCardRarity').value;
-      const icon = document.getElementById('newCardImg').value.trim() || '✨';
-      if (!name) return alert('请输入角色名字');
-      state.pool.unshift({ id: 'u_' + Date.now(), name, rarity, icon });
-      document.getElementById('newCardName').value = '';
-      document.getElementById('newCardImg').value = '';
-      saveState();
-      renderAll();
+      const name = document.getElementById('cName').value.trim();
+      const stars = Number(document.getElementById('cStar').value);
+      const icon = document.getElementById('cIcon').value.trim() || '🤡';
+      const quote = document.getElementById('cQuote').value.trim() || '今天手气不错！';
+      if (!name) return alert('先写个角色名字呀！');
+      state.pool.unshift({ id: 'u_' + Date.now(), name, stars, icon, quote });
+      document.getElementById('cName').value = '';
+      document.getElementById('cIcon').value = '';
+      document.getElementById('cQuote').value = '';
+      save();
     }
 
-    function deleteCard(id) {
-      if (state.pool.length <= 1) return alert('至少保留一张卡牌');
+    function delCard(id) {
+      if (state.pool.length <= 1) return alert('至少保留一张卡！');
       state.pool = state.pool.filter(c => c.id !== id);
-      saveState();
-      renderAll();
+      save();
     }
 
-    function resetAll() {
-      if (!confirm('确定要清空所有抽卡记录和图鉴吗？')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
-      renderAll();
+    function resetSave() {
+      if (!confirm('确定清空所有抽卡记录和图鉴吗？')) return;
+      localStorage.removeItem(KEY);
+      state = load();
+      save();
     }
 
-    function renderAll() {
-      document.getElementById('pitySSR').textContent = Math.max(0, 80 - state.pitySSR);
-      document.getElementById('pitySR').textContent = Math.max(0, 10 - state.pitySR);
+    function renderUI() {
+      document.getElementById('gemsText').textContent = state.gems;
+      document.getElementById('fatesText').textContent = state.fates;
+      document.getElementById('pity5').textContent = Math.max(0, 80 - state.pity5);
+      document.getElementById('pity4').textContent = Math.max(0, 10 - state.pity4);
       document.getElementById('totalPulls').textContent = state.totalPulls;
       document.getElementById('totalCount').textContent = state.pool.length;
+      document.getElementById('ownedCount').textContent = state.pool.filter(c => state.owned[c.id] > 0).length;
 
-      const ownedNum = state.pool.filter(c => state.owned[c.id] > 0).length;
-      document.getElementById('ownedCount').textContent = ownedNum;
-
-      // 渲染图鉴
       document.getElementById('albumGrid').innerHTML = state.pool.map(c => {
         const cnt = state.owned[c.id] || 0;
         return `
-          <div class="mini-card ${cnt === 0 ? 'locked' : ''}">
-            <span class="rarity-badge rarity-${c.rarity}">${c.rarity}</span>
-            <div class="avatar">${renderAvatar(c.icon)}</div>
-            <div class="name">${c.name}</div>
-            <div class="count">${cnt > 0 ? '拥有 ×' + cnt : '未解锁'}</div>
+          <div class="album-item ${cnt === 0 ? 'locked' : ''}">
+            <div style="font-size:0.65rem;color:var(--gold);">${'★'.repeat(c.stars)}</div>
+            <div class="avatar">${renderIcon(c.icon)}</div>
+            <div style="font-size:0.74rem;font-weight:700;">${c.name}</div>
+            <div style="font-size:0.66rem;color:var(--sub);">${cnt > 0 ? '×' + cnt : '未拥有'}</div>
           </div>
         `;
       }).join('');
 
-      // 渲染历史
       document.getElementById('historyList').innerHTML = state.history.length === 0
-        ? '<div style="text-align:center;color:var(--text-sub);padding:24px;font-size:0.85rem;">还没有抽卡记录，快去祈愿吧！</div>'
+        ? '<div style="text-align:center;color:var(--sub);padding:20px;">还没有抽卡记录</div>'
         : state.history.map(h => `
-          <div class="history-item ${h.rarity}">
-            <div><span class="rarity-badge rarity-${h.rarity}" style="margin-right:8px;">${h.rarity}</span>${h.name}</div>
-            <div class="history-time">${h.time}</div>
+          <div class="list-row" style="border-left:4px solid ${h.stars===5?'var(--gold)':h.stars===4?'var(--purple)':'var(--blue)'}">
+            <span>${'★'.repeat(h.stars)} ${h.name}</span>
+            <span style="color:var(--sub);font-size:0.75rem;">${h.time}</span>
           </div>
         `).join('');
 
-      // 渲染卡池管理
       document.getElementById('manageList').innerHTML = state.pool.map(c => `
-        <div class="history-item ${c.rarity}">
-          <div><span class="rarity-badge rarity-${c.rarity}" style="margin-right:8px;">${c.rarity}</span>${c.name}</div>
-          <button class="btn-danger" onclick="deleteCard('${c.id}')">删除</button>
+        <div class="list-row">
+          <span>${'★'.repeat(c.stars)} ${c.name}</span>
+          <button class="btn-nav" style="color:#ff8f8f;" onclick="delCard('${c.id}')">删除</button>
         </div>
       `).join('');
     }
 
-    renderAll();
+    renderUI();
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
