@@ -641,7 +641,922 @@
       width: 100%;
       aspect-ratio: 320 / 430;
     }
-    .toast-frame.s5 { filter: drop-shadow(0 12
+    .toast-frame.s5 { filter: drop-shadow(0 12px 24px rgba(245, 158, 11, 0.28)); }
+    .toast-frame.s4 { filter: drop-shadow(0 10px 20px rgba(139, 92, 246, 0.22)); }
+    .toast-frame.s3 { filter: drop-shadow(0 8px 16px rgba(59, 130, 246, 0.14)); }
+
+    .toast-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Stars Pill inside top bread dome */
+    .toast-stars {
+      position: absolute;
+      left: 50%;
+      top: 14.8%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      background: rgba(215, 206, 190, 0.56);
+      color: #8c5319;
+      border: 1px solid rgba(165, 119, 75, 0.22);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Centered Square-ish Image Window inside bread slice */
+    .toast-photo {
+      position: absolute;
+      left: 23.75%;
+      top: 22.8%;
+      width: 52.5%;
+      height: 35.35%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e9f5ff;
+      z-index: 1;
+    }
+    .toast-photo.s5 { background: linear-gradient(180deg, #fff5d1 0%, #fde68a 100%); }
+    .toast-photo.s4 { background: linear-gradient(180deg, #f3e8ff 0%, #ddd6fe 100%); }
+    .toast-photo.s3 { background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%); }
+    .emoji-media { line-height: 1; }
+
+    /* Bilingual Text Area inside lower cream slice */
+    .toast-texts {
+      position: absolute;
+      left: 20.6%;
+      width: 58.8%;
+      top: 60.5%;
+      bottom: 8.5%;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 5px;
+      overflow: hidden;
+    }
+    .toast-zh {
+      font-family: "Noto Serif SC", "Songti SC", "STSong", "PMingLiU", "MingLiU", Georgia, serif;
+      color: #6b5239;
+      font-weight: 400;
+      line-height: 1.46;
+      letter-spacing: 0.02em;
+      white-space: pre-line;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      width: 100%;
+    }
+    .toast-en {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      color: #826a51;
+      font-weight: 400;
+      line-height: 1.24;
+      letter-spacing: 0.01em;
+      white-space: pre-line;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      width: 100%;
+    }
+
+    /* Single Pull / Album Preview Sizing */
+    .single-result {
+      width: min(336px, 86vw, calc(66vh * 0.744));
+    }
+    .single-result .toast-stars {
+      padding: 5px 16px;
+      font-size: 0.88rem;
+      letter-spacing: 2px;
+    }
+    .single-result .toast-photo { border-radius: 10px; }
+    .single-result .emoji-media { font-size: 4.2rem; }
+    .single-result .toast-texts { gap: 11px; }
+    .single-result .toast-zh { font-size: clamp(0.76rem, 3.6vw, 0.94rem); }
+    .single-result .toast-en { font-size: clamp(0.72rem, 3.3vw, 0.88rem); }
+    .pull-locked-tip {
+      font-size: 0.96rem;
+      color: var(--sub);
+      font-weight: 400;
+      margin-top: 8px;
+    }
+
+    /* 5-Pull Layout (Top row: 3 cards, Bottom row: 2 centered cards; tap to inspect) */
+    .five-result {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .five-hint {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+    .five-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .five-slot {
+      width: calc((100% - 16px) / 3);
+      cursor: pointer;
+    }
+    .five-slot:active .toast-frame { transform: scale(0.96); }
+    .five-slot .toast-frame {
+      max-width: calc(30vh * 0.744);
+      transition: transform 0.14s ease;
+    }
+    .five-slot .toast-stars {
+      padding: 3px 6px;
+      font-size: clamp(0.42rem, 1.7vw, 0.56rem);
+      letter-spacing: 0.3px;
+    }
+    .five-slot .toast-photo { border-radius: 5px; }
+    .five-slot .emoji-media { font-size: clamp(1.5rem, 5.8vw, 2.2rem); }
+    .five-slot .toast-texts {
+      gap: 2px;
+      padding: 2px;
+    }
+    .five-slot .toast-zh,
+    .five-slot .toast-en {
+      font-size: clamp(0.42rem, 1.75vw, 0.54rem);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    @keyframes popUp {
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Black Collect / Close / Back Button */
+    .confirm-btn {
+      margin-top: 24px;
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      min-width: 132px;
+      padding: 12px 42px;
+      font-size: 1.18rem;
+      font-weight: 400;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    .confirm-btn:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+
+  <main class="bento">
+    <!-- Top Row: Brand + Potato Counter -->
+    <div class="tile span-4 brand-tile">
+      <div class="brand-icon">
+        <img src="icon.jpg" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
+      </div>
+      <div class="brand-meta">
+        <div class="brand-title">Shin-chan</div>
+        <div class="brand-sub">Gacha Pull · Bento</div>
+      </div>
+    </div>
+
+    <div class="tile span-2 currency-tile">
+      <div class="curr-top">
+        <span class="curr-label">Potato</span>
+        <button class="curr-add" onclick="addFates(10)" aria-label="Add Potatoes">+</button>
+      </div>
+      <div class="curr-val">🥔 <span id="fatesText">20</span></div>
+    </div>
+
+    <!-- Middle Banner Image Board -->
+    <section class="tile span-6 banner-tile">
+      <img class="banner-img" src="banner.jpg" alt="Shin-chan Banner" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="banner-fallback">
+        <span style="font-size:2rem;">🖼️</span>
+        <span>Upload <strong>banner.jpg</strong> to your GitHub repo root to display your banner here.</span>
+      </div>
+    </section>
+
+    <!-- Dual Pity Progress Cards -->
+    <div class="tile span-3 pity-tile gold">
+      <div class="pity-top">
+        <span>★★★★★ 5★ Pity</span>
+        <span>/ 80</span>
+      </div>
+      <div class="pity-num"><strong id="pity5">80</strong><span>pulls left</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pity5Bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="tile span-3 pity-tile purple">
+      <div class="pity-top">
+        <span>★★★★ 4★ Pity</span>
+        <span>/ 10</span>
+      </div>
+      <div class="pity-num"><strong id="pity4">10</strong><span>pulls left</span></div>
+      <div class="progress-track"><div class="progress-fill" id="pity4Bar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Wish Buttons (1x & 5x) -->
+    <button class="tile span-3 pressable wish-tile single" onclick="startWish(1)">
+      <span class="w-title">Wish × 1</span>
+      <span class="w-cost">🥔 × 1</span>
+    </button>
+
+    <button class="tile span-3 pressable wish-tile five" onclick="startWish(5)">
+      <span class="w-title">Wish × 5</span>
+      <span class="w-cost">🥔 × 5</span>
+    </button>
+
+    <!-- 3 Bottom Nav Tiles (No Icon Background) -->
+    <button class="nav-tile span-2 pressable" onclick="openModal('albumModal')">
+      <div class="nav-badge">🍅</div>
+      <div class="nav-title">Album</div>
+      <div class="nav-sub" id="ownedBadge">0/0</div>
+    </button>
+
+    <button class="nav-tile span-2 pressable" onclick="openModal('historyModal')">
+      <div class="nav-badge">🫑</div>
+      <div class="nav-title">History</div>
+      <div class="nav-sub" id="totalPullsBadge">0 pulls</div>
+    </button>
+
+    <button class="nav-tile span-2 pressable" onclick="openModal('manageModal')">
+      <div class="nav-badge">🍞</div>
+      <div class="nav-title">Add Card</div>
+      <div class="nav-sub">Upload</div>
+    </button>
+  </main>
+
+  <!-- Meteor Animation Layer -->
+  <div class="wish-anim" id="wishAnim" onclick="skipAnim()">
+    <button class="skip-btn" onclick="event.stopPropagation(); skipAnim()">Skip ›</button>
+    <div id="cometBox"></div>
+  </div>
+
+  <!-- Result / Album Enlarged Preview Layer -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-inner">
+      <div id="resultContent" style="width:100%;display:flex;justify-content:center;"></div>
+      <button class="confirm-btn" id="resultCloseBtn" onclick="closeResult()">Collect</button>
+    </div>
+  </div>
+
+  <!-- Album Modal -->
+  <div class="modal" id="albumModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>Album (<span id="ownedCount">0</span>/<span id="totalCount">0</span>)</h2>
+        <button class="modal-close" onclick="closeModal('albumModal')">Done</button>
+      </div>
+      <div class="modal-body"><div class="grid" id="albumGrid"></div></div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal" id="historyModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>History (<span id="totalPulls">0</span>)</h2>
+        <button class="modal-close" onclick="closeModal('historyModal')">Done</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:10px;text-align:right;">
+          <button class="btn-danger" onclick="resetSave()">Clear History</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Pool / Add Card Modal -->
+  <div class="modal" id="manageModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2>Custom Pool</h2>
+        <button class="modal-close" onclick="cancelEdit(); closeModal('manageModal')">Done</button>
+      </div>
+      <div class="modal-body" id="manageModalBody">
+        <div class="form-card" id="cardForm">
+          <div class="edit-banner" id="editBanner">Editing card — update fields below and tap Save.</div>
+
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="cName" placeholder="Card name (optional, for Album / History)" />
+            <select id="cStar" style="width:108px;">
+              <option value="5">5★ Gold</option>
+              <option value="4">4★ Purple</option>
+              <option value="3">3★ Blue</option>
+            </select>
+          </div>
+
+          <input type="file" id="cFile" accept="image/*" hidden onchange="handleImagePick(event)" />
+          <label for="cFile" class="upload-box" id="uploadLabel">
+            <span>🍞</span>
+            <span id="uploadLabelText">Upload center image (auto-compressed locally)</span>
+          </label>
+
+          <div class="preview-row" id="imgPreviewBox">
+            <div class="preview-left">
+              <div class="preview-thumb"><img id="imgPreviewEl" class="card-img" alt="Preview" /></div>
+              <div class="preview-meta">
+                Image selected
+                <span id="imgSizeText">Compressed</span>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost" onclick="clearPickedImage()">Remove</button>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <input id="cIcon" placeholder="Or image URL" />
+          </div>
+
+          <label class="field-label" for="cZh">Chinese Text (press Enter for new line)</label>
+          <textarea id="cZh" rows="2" placeholder="e.g., 別害怕重新開始說不定&#10;你會更喜歡新的故事" style="margin-bottom:8px;"></textarea>
+
+          <label class="field-label" for="cEn">English Text (press Enter for new line)</label>
+          <textarea id="cEn" rows="3" placeholder="e.g., Don't be afraid to start over&#10;—&#10;you might end up loving the new story even more"></textarea>
+
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" id="cancelEditBtn" style="display:none;border-radius:12px;" onclick="cancelEdit()">Cancel</button>
+            <button type="button" class="modal-close" id="saveCardBtn" style="white-space:nowrap;border-radius:12px;" onclick="addCard()">Add</button>
+          </div>
+        </div>
+
+        <div class="storage-tip" id="storageTip">Local storage used: 0.00 MB / ~5 MB</div>
+        <div id="manageList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'silly_wisher_pwa_v1';
+    const DEFAULT_POOL = [
+      { id: 's1', name: 'Start Over', stars: 5, icon: '✨', zh: '別害怕重新開始說不定\n你會更喜歡新的故事', en: "Don't be afraid to start over\n—\nyou might end up loving the\nnew story even more" },
+      { id: 's2', name: 'Broccoli Archon', stars: 5, icon: '🥦', zh: '慢慢来也是一种进步', en: 'Small steps still take you forward' },
+      { id: 's3', name: 'Broke Rex Lapis', stars: 5, icon: '💸', zh: '钱没了可以再赚\n快乐现在就要', en: 'Save what matters,\nenjoy the little moments' },
+      { id: 's4', name: 'Chef Raiden', stars: 5, icon: '🍳', zh: '好好吃饭\n今天也会变好', en: 'Eat well today\nand be gentle with yourself' },
+      { id: 's5', name: 'Emergency Food', stars: 4, icon: '🍔', zh: '饿了就吃点好吃的', en: 'A good snack fixes almost anything' },
+      { id: 's6', name: 'Unlucky Bennett', stars: 4, icon: '🤕', zh: '倒霉过后就是好运', en: 'Better luck is already on its way' },
+      { id: 's7', name: 'Voice-Crack Barbara', stars: 4, icon: '🎤', zh: '唱走音也没关系\n开心最重要', en: 'Sing loudly even off-key' },
+      { id: 's8', name: 'Sleepy Qiqi', stars: 4, icon: '😴', zh: '困了就去睡个好觉', en: 'Rest is part of the journey' },
+      { id: 's9', name: 'Rusty Onion', stars: 3, icon: '🧅', zh: '再平凡的日子\n也有小小闪光', en: 'Even ordinary days hold a tiny spark' },
+      { id: 's10', name: 'Trusty Pan', stars: 3, icon: '🍳', zh: '今天也辛苦啦', en: 'You did well today' },
+      { id: 's11', name: 'Slime Drop', stars: 3, icon: '💧', zh: '喝口水，深呼吸', en: 'Take a sip of water and breathe' },
+      { id: 's12', name: 'Blue Brick', stars: 3, icon: '🧱', zh: '稳稳当当也很好', en: 'Steady and calm is enough' }
+    ];
+
+    const TOAST_SVG = `
+      <svg class="toast-svg" viewBox="0 0 320 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 160 22 C 232 22, 300 40, 304 102 C 306 136, 290 162, 272 178 C 266 202, 266 322, 262 368 C 260 392, 244 404, 220 406 Q 160 410, 100 406 C 76 404, 60 392, 58 368 C 54 322, 54 202, 48 178 C 30 162, 14 136, 16 102 C 20 40, 88 22, 160 22 Z"
+              fill="#fff4d6" stroke="#9b6c43" stroke-width="22" stroke-linejoin="round" />
+      </svg>
+    `;
+
+    let state = load();
+    let animTimer = null;
+    let pendingResults = [];
+    let pendingBest = 3;
+    let uploadedDataUrl = '';
+    let editingCardId = null;
+    let resultMode = 'single'; // 'single' | 'five' | 'five-detail' | 'album'
+
+    function load() {
+      try {
+        const s = localStorage.getItem(KEY);
+        if (s) {
+          const parsed = JSON.parse(s);
+          return {
+            fates: typeof parsed.fates === 'number' ? parsed.fates : 20,
+            pity5: typeof parsed.pity5 === 'number' ? parsed.pity5 : 0,
+            pity4: typeof parsed.pity4 === 'number' ? parsed.pity4 : 0,
+            totalPulls: typeof parsed.totalPulls === 'number' ? parsed.totalPulls : 0,
+            pool: Array.isArray(parsed.pool) && parsed.pool.length ? parsed.pool : DEFAULT_POOL,
+            owned: parsed.owned && typeof parsed.owned === 'object' ? parsed.owned : {},
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) {}
+      return {
+        fates: 20,
+        pity5: 0,
+        pity4: 0,
+        totalPulls: 0,
+        pool: DEFAULT_POOL,
+        owned: {},
+        history: []
+      };
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        renderUI();
+        return true;
+      } catch (e) {
+        alert('Local storage is full. Please delete a few older image cards first.');
+        return false;
+      }
+    }
+
+    function getStorageMB() {
+      try {
+        const raw = localStorage.getItem(KEY) || '';
+        return ((raw.length * 2) / (1024 * 1024)).toFixed(2);
+      } catch (e) {
+        return '0.00';
+      }
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+      ));
+    }
+
+    function isImageSrc(src) {
+      return typeof src === 'string' && /^(https?:\/\/|data:image\/)/i.test(src);
+    }
+
+    function hasChinese(str) {
+      return /[\u4e00-\u9fff]/.test(String(str || ''));
+    }
+
+    function getCardTexts(c) {
+      let zh = String(c.zh || '').trim();
+      let en = String(c.en || '').trim();
+      if (!zh && !en) {
+        const fallback = String(c.quote || c.name || '').trim();
+        if (hasChinese(fallback)) zh = fallback;
+        else en = fallback;
+      }
+      return { zh, en };
+    }
+
+    function getCardLabel(c) {
+      if (c.name && String(c.name).trim()) return String(c.name).trim();
+      const { zh, en } = getCardTexts(c);
+      const firstZh = zh.split('\n').map(s => s.trim()).find(Boolean);
+      if (firstZh) return firstZh;
+      const firstEn = en.split('\n').map(s => s.trim()).find(Boolean);
+      return firstEn || 'Untitled';
+    }
+
+    function renderIcon(icon) {
+      if (isImageSrc(icon)) {
+        return `<img class="card-img" src="${esc(icon)}" alt="card" />`;
+      }
+      return esc(icon || '✨');
+    }
+
+    function renderCardMedia(icon) {
+      if (isImageSrc(icon)) {
+        return `<img class="card-img" src="${esc(icon)}" alt="card" />`;
+      }
+      return `<span class="emoji-media">${esc(icon || '✨')}</span>`;
+    }
+
+    function buildToastCardHtml(c, options = {}) {
+      const isFive = Boolean(options.isFive);
+      const isLocked = Boolean(options.isLocked);
+      const delay = options.delay || 0;
+      const pullIdx = typeof options.pullIdx === 'number' ? options.pullIdx : -1;
+      const cls = isFive
+        ? 'toast-card-wrap five-slot'
+        : `toast-card-wrap single-result ${isLocked ? 'is-locked' : ''}`;
+      const styleAttr = isFive ? `style="animation-delay:${delay}s"` : '';
+      const dataAttr = (isFive && pullIdx >= 0) ? `data-pull-idx="${pullIdx}" role="button" tabindex="0"` : '';
+
+      const { zh, en } = getCardTexts(c);
+      let textHtml = '';
+      if (isFive) {
+        const compact = zh || en || getCardLabel(c);
+        textHtml = zh
+          ? `<div class="toast-zh">${esc(compact)}</div>`
+          : `<div class="toast-en">${esc(compact)}</div>`;
+      } else {
+        textHtml = `${zh ? `<div class="toast-zh">${esc(zh)}</div>` : ''}${en ? `<div class="toast-en">${esc(en)}</div>` : ''}`;
+      }
+
+      return `
+        <div class="${cls}" ${styleAttr} ${dataAttr}>
+          <div class="toast-frame s${c.stars}">
+            ${TOAST_SVG}
+            <div class="toast-stars">${'★'.repeat(c.stars)}</div>
+            <div class="toast-photo s${c.stars}">${renderCardMedia(c.icon)}</div>
+            <div class="toast-texts">${textHtml}</div>
+          </div>
+          ${(!isFive && isLocked) ? '<div class="pull-locked-tip">Not unlocked yet</div>' : ''}
+        </div>
+      `;
+    }
+
+    function handleImagePick(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        alert('Please select an image file.');
+        event.target.value = '';
+        return;
+      }
+
+      const labelText = document.getElementById('uploadLabelText');
+      labelText.textContent = 'Processing image...';
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        labelText.textContent = 'Upload center image (auto-compressed locally)';
+        alert('Failed to read image. Please try another one.');
+      };
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => {
+          labelText.textContent = 'Upload center image (auto-compressed locally)';
+          alert('Unsupported image format. Please choose a PNG or JPG image.');
+        };
+        img.onload = () => {
+          const maxSide = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          uploadedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const kb = Math.max(1, Math.round((uploadedDataUrl.length * 0.75) / 1024));
+
+          document.getElementById('imgPreviewEl').src = uploadedDataUrl;
+          document.getElementById('imgSizeText').textContent = `Compressed to ~${kb} KB (${w}×${h})`;
+          document.getElementById('imgPreviewBox').classList.add('show');
+          labelText.textContent = 'Choose another image';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearPickedImage() {
+      uploadedDataUrl = '';
+      document.getElementById('imgPreviewEl').removeAttribute('src');
+      document.getElementById('imgPreviewBox').classList.remove('show');
+      document.getElementById('uploadLabelText').textContent = 'Upload center image (auto-compressed locally)';
+      document.getElementById('cFile').value = '';
+    }
+
+    function addFates(n) { state.fates += n; save(); }
+
+    function rollStar() {
+      state.pity5++;
+      state.pity4++;
+      state.totalPulls++;
+
+      let rate5 = 0.016;
+      if (state.pity5 >= 65) rate5 += (state.pity5 - 64) * 0.06;
+      if (state.pity5 >= 80) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
+      }
+      const r = Math.random();
+      if (r < rate5) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
+      }
+      if (state.pity4 >= 10 || r < rate5 + 0.13) {
+        state.pity4 = 0;
+        return 4;
+      }
+      return 3;
+    }
+
+    function pickCard(stars) {
+      let arr = state.pool.filter(c => c.stars === stars);
+      if (!arr.length) arr = state.pool;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function startWish(count) {
+      if (state.fates < count) {
+        alert('Not enough Potatoes! Tap + at the top to add more.');
+        return;
+      }
+      state.fates -= count;
+
+      const results = [];
+      let best = 3;
+      const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+
+      for (let i = 0; i < count; i++) {
+        const star = rollStar();
+        const card = pickCard(star);
+        results.push(card);
+        state.owned[card.id] = (state.owned[card.id] || 0) + 1;
+        state.history.unshift({ name: getCardLabel(card), stars: card.stars, time: now });
+        if (star > best) best = star;
+      }
+      state.history = state.history.slice(0, 100);
+      save();
+
+      pendingResults = results;
+      pendingBest = best;
+
+      const color = best === 5 ? '#f59e0b' : best === 4 ? '#8b5cf6' : '#3b82f6';
+      const box = document.getElementById('cometBox');
+      box.innerHTML = `<div class="comet" style="background:linear-gradient(to bottom,transparent,${color},#fff);box-shadow:0 0 36px ${color};"></div><div class="flash"></div>`;
+      document.getElementById('wishAnim').classList.add('show');
+
+      if (navigator.vibrate) {
+        if (best === 5) navigator.vibrate([80, 40, 150]);
+        else if (best === 4) navigator.vibrate(60);
+      }
+
+      clearTimeout(animTimer);
+      animTimer = setTimeout(showResult, 1300);
+    }
+
+    function skipAnim() {
+      clearTimeout(animTimer);
+      showResult();
+    }
+
+    function renderFivePullGrid() {
+      resultMode = 'five';
+      const box = document.getElementById('resultContent');
+      document.getElementById('resultCloseBtn').textContent = 'Collect';
+
+      const topCards = pendingResults.slice(0, 3);
+      const bottomCards = pendingResults.slice(3, 5);
+      box.innerHTML = `
+        <div class="five-result">
+          <div class="five-row">
+            ${topCards.map((c, i) => buildToastCardHtml(c, { isFive: true, delay: i * 0.06, pullIdx: i })).join('')}
+          </div>
+          ${bottomCards.length ? `
+            <div class="five-row">
+              ${bottomCards.map((c, i) => buildToastCardHtml(c, { isFive: true, delay: (i + 3) * 0.06, pullIdx: i + 3 })).join('')}
+            </div>
+          ` : ''}
+          <div class="five-hint">Tap any card to read the full text</div>
+        </div>
+      `;
+    }
+
+    function showResult() {
+      document.getElementById('wishAnim').classList.remove('show');
+      if (pendingResults.length === 1) {
+        resultMode = 'single';
+        document.getElementById('resultContent').innerHTML = buildToastCardHtml(pendingResults[0], { isFive: false, isLocked: false });
+        document.getElementById('resultCloseBtn').textContent = 'Collect';
+      } else {
+        renderFivePullGrid();
+      }
+      document.getElementById('resultScreen').classList.add('show');
+    }
+
+    function viewPullDetail(idx) {
+      const c = pendingResults[idx];
+      if (!c) return;
+      resultMode = 'five-detail';
+      document.getElementById('resultContent').innerHTML = buildToastCardHtml(c, { isFive: false, isLocked: false });
+      document.getElementById('resultCloseBtn').textContent = 'Back';
+    }
+
+    function viewAlbumCard(id) {
+      const c = state.pool.find(item => item.id === id);
+      if (!c) return;
+      resultMode = 'album';
+      const isLocked = !(state.owned[c.id] > 0);
+      document.getElementById('resultContent').innerHTML = buildToastCardHtml(c, { isFive: false, isLocked });
+      document.getElementById('resultCloseBtn').textContent = 'Close';
+      document.getElementById('resultScreen').classList.add('show');
+    }
+
+    function closeResult() {
+      if (resultMode === 'five-detail') {
+        renderFivePullGrid();
+        return;
+      }
+      document.getElementById('resultScreen').classList.remove('show');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function editCard(id) {
+      const c = state.pool.find(item => item.id === id);
+      if (!c) return;
+      editingCardId = c.id;
+      const { zh, en } = getCardTexts(c);
+
+      document.getElementById('cName').value = c.name || '';
+      document.getElementById('cStar').value = String(c.stars || 5);
+      document.getElementById('cZh').value = zh;
+      document.getElementById('cEn').value = en;
+
+      if (typeof c.icon === 'string' && c.icon.startsWith('data:image/')) {
+        uploadedDataUrl = c.icon;
+        document.getElementById('cIcon').value = '';
+        document.getElementById('imgPreviewEl').src = c.icon;
+        const kb = Math.max(1, Math.round((c.icon.length * 0.75) / 1024));
+        document.getElementById('imgSizeText').textContent = `Current image (~${kb} KB)`;
+        document.getElementById('imgPreviewBox').classList.add('show');
+        document.getElementById('uploadLabelText').textContent = 'Replace image';
+      } else {
+        clearPickedImage();
+        document.getElementById('cIcon').value = c.icon || '';
+      }
+
+      document.getElementById('cardForm').classList.add('editing');
+      document.getElementById('editBanner').classList.add('show');
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      document.getElementById('saveCardBtn').textContent = 'Save';
+      document.getElementById('manageModalBody').scrollTop = 0;
+    }
+
+    function cancelEdit() {
+      editingCardId = null;
+      document.getElementById('cName').value = '';
+      document.getElementById('cStar').value = '5';
+      document.getElementById('cIcon').value = '';
+      document.getElementById('cZh').value = '';
+      document.getElementById('cEn').value = '';
+      clearPickedImage();
+      document.getElementById('cardForm').classList.remove('editing');
+      document.getElementById('editBanner').classList.remove('show');
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.getElementById('saveCardBtn').textContent = 'Add';
+    }
+
+    function addCard() {
+      const rawName = document.getElementById('cName').value.trim();
+      const stars = Number(document.getElementById('cStar').value);
+      const fallbackIcon = document.getElementById('cIcon').value.trim();
+      const zh = document.getElementById('cZh').value.trim();
+      const en = document.getElementById('cEn').value.trim();
+
+      if (!rawName && !zh && !en) {
+        return alert('Please enter a card name, Chinese text, or English text.');
+      }
+
+      const name = rawName
+        || (zh.split('\n').map(s => s.trim()).find(Boolean))
+        || (en.split('\n').map(s => s.trim()).find(Boolean))
+        || 'Untitled';
+      const icon = uploadedDataUrl || fallbackIcon || '✨';
+
+      if (editingCardId) {
+        const idx = state.pool.findIndex(c => c.id === editingCardId);
+        if (idx >= 0) {
+          const prev = state.pool[idx];
+          state.pool[idx] = { ...prev, name, stars, icon, zh, en, quote: '' };
+          if (!save()) {
+            state.pool[idx] = prev;
+            renderUI();
+            return;
+          }
+        }
+        cancelEdit();
+        return;
+      }
+
+      state.pool.unshift({ id: 'u_' + Date.now(), name, stars, icon, zh, en, quote: '' });
+      if (!save()) {
+        state.pool.shift();
+        renderUI();
+        return;
+      }
+
+      cancelEdit();
+    }
+
+    function delCard(id) {
+      if (state.pool.length <= 1) return alert('Please keep at least one card in the pool.');
+      if (editingCardId === id) cancelEdit();
+      state.pool = state.pool.filter(c => c.id !== id);
+      save();
+    }
+
+    function resetSave() {
+      if (!confirm('Clear wish history, owned counts, and pity counters? (Custom cards, images, and Potatoes will be kept.)')) return;
+      state.history = [];
+      state.owned = {};
+      state.pity5 = 0;
+      state.pity4 = 0;
+      state.totalPulls = 0;
+      save();
+    }
+
+    function renderUI() {
+      document.getElementById('fatesText').textContent = state.fates;
+      document.getElementById('pity5').textContent = Math.max(0, 80 - state.pity5);
+      document.getElementById('pity4').textContent = Math.max(0, 10 - state.pity4);
+      document.getElementById('pity5Bar').style.width = Math.min(100, (state.pity5 / 80) * 100) + '%';
+      document.getElementById('pity4Bar').style.width = Math.min(100, (state.pity4 / 10) * 100) + '%';
+
+      const ownedNum = state.pool.filter(c => state.owned[c.id] > 0).length;
+      const pullLabel = state.totalPulls === 1 ? '1 pull' : `${state.totalPulls} pulls`;
+      document.getElementById('totalPulls').textContent = pullLabel;
+      document.getElementById('totalPullsBadge').textContent = pullLabel;
+      document.getElementById('totalCount').textContent = state.pool.length;
+      document.getElementById('ownedCount').textContent = ownedNum;
+      document.getElementById('ownedBadge').textContent = `${ownedNum}/${state.pool.length}`;
+      document.getElementById('storageTip').textContent = `Local storage used: ${getStorageMB()} MB / ~5 MB`;
+
+      document.getElementById('albumGrid').innerHTML = state.pool.map(c => {
+        const cnt = state.owned[c.id] || 0;
+        const label = getCardLabel(c);
+        return `
+          <div class="album-item s${c.stars} ${cnt === 0 ? 'locked' : ''}" data-card-id="${esc(c.id)}" role="button" tabindex="0">
+            <div class="star-tag s${c.stars}" style="margin:0 0 4px;">${'★'.repeat(c.stars)}</div>
+            <div class="avatar">${renderIcon(c.icon)}</div>
+            <div class="album-name">${esc(label)}</div>
+            <div class="album-cnt">${cnt > 0 ? 'Owned ×' + cnt : 'Locked'}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('historyList').innerHTML = state.history.length === 0
+        ? '<div style="text-align:center;color:var(--sub);padding:24px;font-size:1rem;">No wish history yet</div>'
+        : state.history.map(h => `
+          <div class="list-row">
+            <div class="list-left">
+              <span class="star-tag s${h.stars}">${h.stars}★</span>
+              <span class="list-name">${esc(h.name)}</span>
+            </div>
+            <span style="color:var(--sub);font-size:0.86rem;flex-shrink:0;">${esc(h.time)}</span>
+          </div>
+        `).join('');
+
+      document.getElementById('manageList').innerHTML = state.pool.map(c => {
+        const label = getCardLabel(c);
+        return `
+          <div class="list-row">
+            <div class="list-left">
+              <div class="manage-thumb">${renderIcon(c.icon)}</div>
+              <span class="star-tag s${c.stars}">${c.stars}★</span>
+              <span class="list-name">${esc(label)}</span>
+            </div>
+            <div class="list-actions">
+              <button class="btn-ghost" onclick="editCard('${esc(c.id)}')">Edit</button>
+              <button class="btn-ghost" style="color:#be123c;" onclick="delCard('${esc(c.id)}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('albumGrid').addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.album-item[data-card-id]');
+      if (!cardEl) return;
+      viewAlbumCard(cardEl.getAttribute('data-card-id'));
+    });
+
+    document.getElementById('resultContent').addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.five-slot[data-pull-idx]');
+      if (!cardEl) return;
+      viewPullDetail(Number(cardEl.getAttribute('data-pull-idx')));
+    });
+
+    renderUI();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
+
 
 
 
