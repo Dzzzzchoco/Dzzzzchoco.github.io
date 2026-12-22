@@ -1298,11 +1298,15 @@
     }
 
     function resetSave() {
-      if (!confirm('确定清空所有抽卡记录和图鉴吗？')) return;
-      localStorage.removeItem(KEY);
-      state = load();
+      if (!confirm('确定清空抽卡记录、图鉴拥有数和保底计数吗？（自定义卡片、图片及原石/粉球都会保留）')) return;
+      state.history = [];
+      state.owned = {};
+      state.pity5 = 0;
+      state.pity4 = 0;
+      state.totalPulls = 0;
       save();
     }
+
 
     function renderUI() {
       document.getElementById('gemsText').textContent = state.gems;
@@ -1351,7 +1355,7 @@
             <span class="star-tag s${c.stars}">${c.stars}★</span>
             <span class="list-name">${esc(c.name)}</span>
           </div>
-          <button class="btn-ghost" style="color:#be123c;" onclick="delCard('${esc(c.id)}')">删除</button>
+          <button class="btn-danger" onclick="resetSave()">清空抽卡记录</button>
         </div>
       `).join('');
     }
