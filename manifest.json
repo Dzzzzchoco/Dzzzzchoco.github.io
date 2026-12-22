@@ -1,0 +1,8 @@
+{
+  "name": "Silly 星穹祈愿",
+  "short_name": "Silly祈愿",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f2336",
+  "theme_color": "#1f2336"
+}
