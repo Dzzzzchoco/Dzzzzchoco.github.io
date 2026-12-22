@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Shin-chan" />
   <meta name="theme-color" content="#f5f5f7" />
-  <link rel="icon" type="image/png" href="icon.jpg" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
   <link rel="apple-touch-icon" href="icon.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -743,7 +743,7 @@
     <!-- Top Row: Brand + Potato Counter -->
     <div class="tile span-4 brand-tile">
       <div class="brand-icon">
-        <img src="icon.png" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
+        <img src="icon.jpg" alt="Shin-chan" onerror="this.replaceWith(document.createTextNode('✨'))" />
       </div>
       <div class="brand-meta">
         <div class="brand-title">Shin-chan</div>
@@ -912,7 +912,409 @@
   <script>
     const KEY = 'silly_wisher_pwa_v1';
     const DEFAULT_POOL = [
-      { id: 's
+      { id: 's1', name: 'Bald Traveler', stars: 5, icon: '🧑‍🦲', quote: 'Lost hair for strength.' },
+      { id: 's2', name: 'Broccoli Archon', stars: 5, icon: '🥦', quote: 'People call me a giant broccoli.' },
+      { id: 's3', name: 'Broke Rex Lapis', stars: 5, icon: '💸', quote: 'Put it on the parlor tab.' },
+      { id: 's4', name: 'Chef Raiden', stars: 5, icon: '🍳', quote: 'I only summon lightning, not fire.' },
+      { id: 's5', name: 'Emergency Food', stars: 4, icon: '🍔', quote: 'Stop calling me a snack!' },
+      { id: 's6', name: 'Unlucky Bennett', stars: 4, icon: '🤕', quote: 'Hit by a rock again.' },
+      { id: 's7', name: 'Voice-Crack Barbara', stars: 4, icon: '🎤', quote: 'Go Barbara, *cough*!' },
+      { id: 's8', name: 'Sleepy Qiqi', stars: 4, icon: '🧟', quote: 'Wait... who am I again?' },
+      { id: 's9', name: 'Rusty Onion', stars: 3, icon: '🧅', quote: 'ATK +1, smell +99.' },
+      { id: 's10', name: 'Trusty Pan', stars: 3, icon: '🍳', quote: 'Every traveler essential.' },
+      { id: 's11', name: 'Slime Drop', stars: 3, icon: '💧', quote: 'Sticky and weird.' },
+      { id: 's12', name: 'Blue Brick', stars: 3, icon: '🧱', quote: 'Another classic blue wish!' }
+    ];
+
+    const TOAST_SVG = `
+      <svg class="toast-svg" viewBox="0 0 320 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 160 22 C 226 22, 294 34, 302 86 C 308 122, 292 148, 276 164 C 272 182, 276 300, 274 354 C 273 376, 258 388, 234 388 Q 160 391, 86 388 C 62 388, 47 376, 46 354 C 44 300, 48 182, 44 164 C 28 148, 12 122, 18 86 C 26 34, 94 22, 160 22 Z"
+              fill="#fff2cf" stroke="#a5774b" stroke-width="20" stroke-linejoin="round" />
+      </svg>
+    `;
+
+    let state = load();
+    let animTimer = null;
+    let pendingResults = [];
+    let pendingBest = 3;
+    let uploadedDataUrl = '';
+
+    function load() {
+      try {
+        const s = localStorage.getItem(KEY);
+        if (s) {
+          const parsed = JSON.parse(s);
+          return {
+            fates: typeof parsed.fates === 'number' ? parsed.fates : 20,
+            pity5: typeof parsed.pity5 === 'number' ? parsed.pity5 : 0,
+            pity4: typeof parsed.pity4 === 'number' ? parsed.pity4 : 0,
+            totalPulls: typeof parsed.totalPulls === 'number' ? parsed.totalPulls : 0,
+            pool: Array.isArray(parsed.pool) && parsed.pool.length ? parsed.pool : DEFAULT_POOL,
+            owned: parsed.owned && typeof parsed.owned === 'object' ? parsed.owned : {},
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) {}
+      return {
+        fates: 20,
+        pity5: 0,
+        pity4: 0,
+        totalPulls: 0,
+        pool: DEFAULT_POOL,
+        owned: {},
+        history: []
+      };
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        renderUI();
+        return true;
+      } catch (e) {
+        alert('Local storage is full. Please delete a few older image cards first.');
+        return false;
+      }
+    }
+
+    function getStorageMB() {
+      try {
+        const raw = localStorage.getItem(KEY) || '';
+        return ((raw.length * 2) / (1024 * 1024)).toFixed(2);
+      } catch (e) {
+        return '0.00';
+      }
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+      ));
+    }
+
+    function isImageSrc(src) {
+      return typeof src === 'string' && /^(https?:\/\/|data:image\/)/i.test(src);
+    }
+
+    function renderIcon(icon) {
+      if (isImageSrc(icon)) {
+        return `<img class="card-img" src="${esc(icon)}" alt="card" />`;
+      }
+      return esc(icon || '✨');
+    }
+
+    function renderCardMedia(icon) {
+      if (isImageSrc(icon)) {
+        return `<img class="card-img" src="${esc(icon)}" alt="card" />`;
+      }
+      return `<span class="emoji-media">${esc(icon || '✨')}</span>`;
+    }
+
+    function buildToastCardHtml(c, options = {}) {
+      const isFive = Boolean(options.isFive);
+      const isLocked = Boolean(options.isLocked);
+      const delay = options.delay || 0;
+      const cls = isFive
+        ? 'toast-card-wrap five-slot'
+        : `toast-card-wrap single-result ${isLocked ? 'is-locked' : ''}`;
+      const styleAttr = isFive ? `style="animation-delay:${delay}s"` : '';
+      return `
+        <div class="${cls}" ${styleAttr}>
+          <div class="toast-name">${esc(c.name)}</div>
+          <div class="toast-frame s${c.stars}">
+            ${TOAST_SVG}
+            <div class="toast-stars">${'★'.repeat(c.stars)}</div>
+            <div class="toast-photo s${c.stars}">${renderCardMedia(c.icon)}</div>
+          </div>
+          ${(!isFive && isLocked) ? '<div class="pull-locked-tip">Not unlocked yet</div>' : ''}
+        </div>
+      `;
+    }
+
+    function handleImagePick(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        alert('Please select an image file.');
+        event.target.value = '';
+        return;
+      }
+
+      const labelText = document.getElementById('uploadLabelText');
+      labelText.textContent = 'Processing image...';
+
+      const reader = new FileReader();
+      reader.onerror = () => {
+        labelText.textContent = 'Choose image from device (auto-compressed locally)';
+        alert('Failed to read image. Please try another one.');
+      };
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => {
+          labelText.textContent = 'Choose image from device (auto-compressed locally)';
+          alert('Unsupported image format. Please choose a PNG or JPG image.');
+        };
+        img.onload = () => {
+          const maxSide = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          uploadedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const kb = Math.max(1, Math.round((uploadedDataUrl.length * 0.75) / 1024));
+
+          document.getElementById('imgPreviewEl').src = uploadedDataUrl;
+          document.getElementById('imgSizeText').textContent = `Compressed to ~${kb} KB (${w}×${h})`;
+          document.getElementById('imgPreviewBox').classList.add('show');
+          labelText.textContent = 'Choose another image';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearPickedImage() {
+      uploadedDataUrl = '';
+      document.getElementById('imgPreviewEl').removeAttribute('src');
+      document.getElementById('imgPreviewBox').classList.remove('show');
+      document.getElementById('uploadLabelText').textContent = 'Choose image from device (auto-compressed locally)';
+      document.getElementById('cFile').value = '';
+    }
+
+    function addFates(n) { state.fates += n; save(); }
+
+    function rollStar() {
+      state.pity5++;
+      state.pity4++;
+      state.totalPulls++;
+
+      let rate5 = 0.016;
+      if (state.pity5 >= 65) rate5 += (state.pity5 - 64) * 0.06;
+      if (state.pity5 >= 80) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
+      }
+      const r = Math.random();
+      if (r < rate5) {
+        state.pity5 = 0; state.pity4 = 0;
+        return 5;
+      }
+      if (state.pity4 >= 10 || r < rate5 + 0.13) {
+        state.pity4 = 0;
+        return 4;
+      }
+      return 3;
+    }
+
+    function pickCard(stars) {
+      let arr = state.pool.filter(c => c.stars === stars);
+      if (!arr.length) arr = state.pool;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function startWish(count) {
+      if (state.fates < count) {
+        alert('Not enough Potatoes! Tap + at the top to add more.');
+        return;
+      }
+      state.fates -= count;
+
+      const results = [];
+      let best = 3;
+      const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+
+      for (let i = 0; i < count; i++) {
+        const star = rollStar();
+        const card = pickCard(star);
+        results.push(card);
+        state.owned[card.id] = (state.owned[card.id] || 0) + 1;
+        state.history.unshift({ name: card.name, stars: card.stars, time: now });
+        if (star > best) best = star;
+      }
+      state.history = state.history.slice(0, 100);
+      save();
+
+      pendingResults = results;
+      pendingBest = best;
+
+      const color = best === 5 ? '#f59e0b' : best === 4 ? '#8b5cf6' : '#3b82f6';
+      const box = document.getElementById('cometBox');
+      box.innerHTML = `<div class="comet" style="background:linear-gradient(to bottom,transparent,${color},#fff);box-shadow:0 0 36px ${color};"></div><div class="flash"></div>`;
+      document.getElementById('wishAnim').classList.add('show');
+
+      if (navigator.vibrate) {
+        if (best === 5) navigator.vibrate([80, 40, 150]);
+        else if (best === 4) navigator.vibrate(60);
+      }
+
+      clearTimeout(animTimer);
+      animTimer = setTimeout(showResult, 1300);
+    }
+
+    function skipAnim() {
+      clearTimeout(animTimer);
+      showResult();
+    }
+
+    function showResult() {
+      document.getElementById('wishAnim').classList.remove('show');
+      const box = document.getElementById('resultContent');
+      document.getElementById('resultCloseBtn').textContent = 'Collect';
+
+      if (pendingResults.length === 1) {
+        box.innerHTML = buildToastCardHtml(pendingResults[0], { isFive: false, isLocked: false });
+      } else {
+        const topCards = pendingResults.slice(0, 3);
+        const bottomCards = pendingResults.slice(3, 5);
+        box.innerHTML = `
+          <div class="five-result">
+            <div class="five-row">
+              ${topCards.map((c, i) => buildToastCardHtml(c, { isFive: true, delay: i * 0.06 })).join('')}
+            </div>
+            ${bottomCards.length ? `
+              <div class="five-row">
+                ${bottomCards.map((c, i) => buildToastCardHtml(c, { isFive: true, delay: (i + 3) * 0.06 })).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+      document.getElementById('resultScreen').classList.add('show');
+    }
+
+    function viewAlbumCard(id) {
+      const c = state.pool.find(item => item.id === id);
+      if (!c) return;
+      const isLocked = !(state.owned[c.id] > 0);
+      document.getElementById('resultContent').innerHTML = buildToastCardHtml(c, { isFive: false, isLocked });
+      document.getElementById('resultCloseBtn').textContent = 'Close';
+      document.getElementById('resultScreen').classList.add('show');
+    }
+
+    function closeResult() { document.getElementById('resultScreen').classList.remove('show'); }
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function addCard() {
+      const name = document.getElementById('cName').value.trim();
+      const stars = Number(document.getElementById('cStar').value);
+      const fallbackIcon = document.getElementById('cIcon').value.trim();
+      const icon = uploadedDataUrl || fallbackIcon || '✨';
+      const quote = document.getElementById('cQuote').value.trim() || '';
+      if (!name) return alert('Please enter a card name first.');
+
+      state.pool.unshift({ id: 'u_' + Date.now(), name, stars, icon, quote });
+      if (!save()) {
+        state.pool.shift();
+        renderUI();
+        return;
+      }
+
+      document.getElementById('cName').value = '';
+      document.getElementById('cIcon').value = '';
+      document.getElementById('cQuote').value = '';
+      clearPickedImage();
+    }
+
+    function delCard(id) {
+      if (state.pool.length <= 1) return alert('Please keep at least one card in the pool.');
+      state.pool = state.pool.filter(c => c.id !== id);
+      save();
+    }
+
+    function resetSave() {
+      if (!confirm('Clear wish history, owned counts, and pity counters? (Custom cards, images, and Potatoes will be kept.)')) return;
+      state.history = [];
+      state.owned = {};
+      state.pity5 = 0;
+      state.pity4 = 0;
+      state.totalPulls = 0;
+      save();
+    }
+
+    function renderUI() {
+      document.getElementById('fatesText').textContent = state.fates;
+      document.getElementById('pity5').textContent = Math.max(0, 80 - state.pity5);
+      document.getElementById('pity4').textContent = Math.max(0, 10 - state.pity4);
+      document.getElementById('pity5Bar').style.width = Math.min(100, (state.pity5 / 80) * 100) + '%';
+      document.getElementById('pity4Bar').style.width = Math.min(100, (state.pity4 / 10) * 100) + '%';
+
+      const ownedNum = state.pool.filter(c => state.owned[c.id] > 0).length;
+      const pullLabel = state.totalPulls === 1 ? '1 pull' : `${state.totalPulls} pulls`;
+      document.getElementById('totalPulls').textContent = pullLabel;
+      document.getElementById('totalPullsBadge').textContent = pullLabel;
+      document.getElementById('totalCount').textContent = state.pool.length;
+      document.getElementById('ownedCount').textContent = ownedNum;
+      document.getElementById('ownedBadge').textContent = `${ownedNum}/${state.pool.length}`;
+      document.getElementById('storageTip').textContent = `Local storage used: ${getStorageMB()} MB / ~5 MB`;
+
+      document.getElementById('albumGrid').innerHTML = state.pool.map(c => {
+        const cnt = state.owned[c.id] || 0;
+        return `
+          <div class="album-item s${c.stars} ${cnt === 0 ? 'locked' : ''}" data-card-id="${esc(c.id)}" role="button" tabindex="0">
+            <div class="star-tag s${c.stars}" style="margin:0 0 4px;">${'★'.repeat(c.stars)}</div>
+            <div class="avatar">${renderIcon(c.icon)}</div>
+            <div class="album-name">${esc(c.name)}</div>
+            <div class="album-cnt">${cnt > 0 ? 'Owned ×' + cnt : 'Locked'}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('historyList').innerHTML = state.history.length === 0
+        ? '<div style="text-align:center;color:var(--sub);padding:24px;font-size:1rem;">No wish history yet</div>'
+        : state.history.map(h => `
+          <div class="list-row">
+            <div class="list-left">
+              <span class="star-tag s${h.stars}">${h.stars}★</span>
+              <span class="list-name">${esc(h.name)}</span>
+            </div>
+            <span style="color:var(--sub);font-size:0.86rem;flex-shrink:0;">${esc(h.time)}</span>
+          </div>
+        `).join('');
+
+      document.getElementById('manageList').innerHTML = state.pool.map(c => `
+        <div class="list-row">
+          <div class="list-left">
+            <div class="manage-thumb">${renderIcon(c.icon)}</div>
+            <span class="star-tag s${c.stars}">${c.stars}★</span>
+            <span class="list-name">${esc(c.name)}</span>
+          </div>
+          <button class="btn-ghost" style="color:#be123c;" onclick="delCard('${esc(c.id)}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('albumGrid').addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.album-item[data-card-id]');
+      if (!cardEl) return;
+      viewAlbumCard(cardEl.getAttribute('data-card-id'));
+    });
+
+    renderUI();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
 
 
 
