@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="星穹祈愿" />
   <meta name="theme-color" content="#0f1221" />
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%E6%98%9F%E7%A9%B9%E7%A5%88%E6%84%BF%22%2C%22short_name%22%3A%22%E6%98%9F%E7%A9%B9%E7%A5%88%E6%84%BF%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1221%22%2C%22theme_color%22%3A%22%230f1221%22%7D" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg-dark: #0f1221;
